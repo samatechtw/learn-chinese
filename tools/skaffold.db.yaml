@@ -35,7 +35,10 @@ deploy:
   kubectl: {}
 
 portForward:
-  # Expose Postgres for localhost connection
+  # Expose Postgres for localhost connection. Local port is 5433 to avoid
+  # colliding with other local Postgres instances.
   - resourceType: service
     resourceName: postgresql
+    address: 127.0.0.1
     port: 5432
+    localPort: 5433

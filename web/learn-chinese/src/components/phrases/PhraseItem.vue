@@ -87,7 +87,6 @@ const play = async () => {
     border-color 0.18s ease;
 }
 .phrase-item:hover {
-  transform: translateY(-2px);
   border-color: rgba(50, 130, 184, 0.32);
   box-shadow: 0 12px 26px rgba(15, 76, 117, 0.12);
 }

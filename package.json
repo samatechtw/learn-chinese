@@ -7,7 +7,7 @@
   },
   "type": "module",
   "scripts": {
-    "setup-all": "pnpm i && tsx tools/scripts/setup-all.ts",
+    "setup-all": "pnpm i",
     "format": "prettier -w \"{**/*,*}.{ts,js,json,vue}\"",
     "format:check": "prettier --check \"{**/*,*}.{ts,js,json,vue}\"",
     "lint": "oxlint -c .oxlintrc.json .",

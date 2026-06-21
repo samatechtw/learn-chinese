@@ -11,7 +11,9 @@
 
 #### Prerequisites
 
-- Install [PNPM](https://pnpm.io/)
+- [PNPM](https://pnpm.io/)
+- For the local backend: Docker, [k3d](https://k3d.io), kubectl, and
+  [Skaffold](https://skaffold.dev) (see [k3d local setup](docs/K3D_SETUP.md))
 
 #### Setup
 
@@ -25,22 +27,24 @@ pnpm i
 
 #### Run
 
-```bash
-# Run site in development mode
-npm run prod:web:run
+Local development uses k3d + Skaffold for backend and Vite for frontend.
 
-# Run web admin
-npm run prod:web-admin:run
+```bash
+# Start the backend (learn-api, api-test-helper, postgres) in k3d.
+pnpm skaffold:basic
+
+# In another terminal, run the frontend in dev mode
+pnpm dev:web:run
 ```
 
 **Build**
 
 ```bash
 # Build web app for production
-npm run prod:web:build
+pnpm prod:web:build
 
-# Build web admin
-npm run prod:web-admin:build
+# Preview the production build
+pnpm prod:web:preview
 ```
 
 ### Development

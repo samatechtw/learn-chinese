@@ -33,14 +33,20 @@ You should see the cluster running at `https://0.0.0.0:6550` and one node in Rea
 npm run skaffold:basic
 ```
 
+`skaffold:basic` wraps `skaffold dev` and is safe to start/stop repeatedly.
+It pins the `k3d-learn-dev` context, creates/starts the cluster, clears stale
+port-forwards from previous runs, and tears everything down on Ctrl-C.
+
 Skaffold will:
 - Build your Docker images
 - Deploy them to the k3d cluster
 - Set up port forwarding for services:
-  - API: http://localhost:4010
-  - Test Helper: http://localhost:3001
-  - PostgreSQL: localhost:5432
+  - learn-api:        http://127.0.0.1:4051
+  - api-test-helper:  http://127.0.0.1:4052
+  - PostgreSQL:       127.0.0.1:5433
 - Watch for file changes and automatically rebuild/redeploy
+
+> The PostgreSQL local port is **5433** (not 5432) to avoid collision with other Postgres.
 
 ## Common k3d Commands
 
@@ -81,6 +87,20 @@ kubectl describe pod <pod-name>
 ```
 
 ## Troubleshooting
+
+### Pods crash-loop with "Couldn't initialize inotify: Too many open files"
+
+The dev containers use file watchers, and inotify instances are limited per-UID across all
+containers on the host. On a machine with several k3d clusters the default
+`fs.inotify.max_user_instances=128` is easily exhausted, which causes pods to crash and
+skaffold to report a failed deploy. Raise it persistently:
+
+```bash
+echo 'fs.inotify.max_user_instances=1024' | sudo tee /etc/sysctl.d/99-inotify-instances.conf
+sudo sysctl --system
+```
+
+`skaffold:basic` warns at startup if this limit is below the recommended value.
 
 ### Cluster won't start
 

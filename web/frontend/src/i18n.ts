@@ -63,8 +63,8 @@ const fallback: I18nObject = {
     title: 'Common Phrases',
     tool_text: 'Everyday Taiwanese Mandarin phrases, with audio.',
     subtitle:
-      'Handy everyday phrases in traditional (Taiwanese) Mandarin. Tap the speaker to hear it, or tap any character to look it up.',
-    hint: 'Tap a character for its dictionary definition. Tap the speaker icon to play the phrase.',
+      'Useful phrases in traditional (Taiwanese) Mandarin.',
+    hint: 'Tap a character for its dictionary definition. Tap the speaker to play the phrase.',
     expand_all: 'Expand all',
     collapse_all: 'Collapse all',
   },
