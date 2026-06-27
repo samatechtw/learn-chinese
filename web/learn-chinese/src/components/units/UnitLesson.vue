@@ -268,7 +268,9 @@ watch(
 }
 
 .unit-lesson {
-  padding: 88px 0 120px;
+  /* Keep horizontal padding from .container so content doesn't touch screen edges */
+  padding-top: 88px;
+  padding-bottom: 120px;
   align-items: stretch;
 }
 
@@ -375,7 +377,8 @@ watch(
 
 @media (max-width: 720px) {
   .unit-lesson {
-    padding: 80px 0 100px;
+    padding-top: 80px;
+    padding-bottom: 100px;
   }
   .card {
     padding: 24px 20px;

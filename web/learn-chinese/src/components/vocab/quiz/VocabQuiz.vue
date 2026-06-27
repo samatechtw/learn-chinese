@@ -356,7 +356,9 @@ onMounted(() => {
 }
 .vocab-quiz {
   min-height: calc(100vh - $header-height);
-  padding: 96px 0 140px;
+  /* Keep horizontal padding from .container so content doesn't touch screen edges */
+  padding-top: 96px;
+  padding-bottom: 140px;
   align-items: stretch;
 }
 .header {
@@ -441,7 +443,8 @@ onMounted(() => {
 
 @media (max-width: 720px) {
   .vocab-quiz {
-    padding: 88px 0 120px;
+    padding-top: 88px;
+    padding-bottom: 120px;
   }
   .hero-title {
     font-size: 30px;
@@ -449,8 +452,15 @@ onMounted(() => {
   .subtitle {
     font-size: 15px;
   }
+  .title-block {
+    min-width: 0;
+  }
+  .meta {
+    width: 100%;
+  }
   .pill {
-    min-width: 140px;
+    min-width: 0;
+    flex: 1;
   }
   .card-wrap {
     padding: 22px 20px;

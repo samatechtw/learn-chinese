@@ -171,4 +171,14 @@ const savePassword = async () => {
 .password-input {
   margin-bottom: 8px;
 }
+
+@media (max-width: 600px) {
+  .email-right,
+  .password-right {
+    width: 100%;
+  }
+  .email {
+    text-align: left;
+  }
+}
 </style>

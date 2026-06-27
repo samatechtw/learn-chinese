@@ -5,6 +5,12 @@ COPIED_BIN=$BIN_FOLDER/$1
 ACTIVE_BIN=$BIN_FOLDER/$1-a
 
 cp $COPIED_BIN $ACTIVE_BIN
+
+# In a Kubernetes pod we don't run an internal file watcher
+if [ -n "${KUBERNETES_SERVICE_HOST:-}" ]; then
+  exec $ACTIVE_BIN
+fi
+
 eval $ACTIVE_BIN &
 
 inotifywait -e close_write -m $BIN_FOLDER |

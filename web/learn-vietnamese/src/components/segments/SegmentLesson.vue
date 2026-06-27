@@ -256,7 +256,9 @@ watch(
 }
 .segment-page {
   min-height: calc(100vh - $header-height);
-  padding: 96px 0 140px;
+  /* Keep horizontal padding from .container so content doesn't touch screen edges */
+  padding-top: 96px;
+  padding-bottom: 140px;
   align-items: stretch;
 }
 .header {
@@ -482,6 +484,25 @@ watch(
 }
 .option-button {
   min-height: 64px;
+}
+@media (max-width: 720px) {
+  .segment-page {
+    padding-top: 88px;
+    padding-bottom: 120px;
+  }
+  .hero-title {
+    font-size: 28px;
+  }
+  .title-block {
+    min-width: 0;
+  }
+  .meta {
+    width: 100%;
+  }
+  .pill {
+    min-width: 0;
+    flex: 1;
+  }
 }
 @media (max-width: 640px) {
   .question-text {

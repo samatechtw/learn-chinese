@@ -97,7 +97,7 @@ log "Applying dev secrets from environment"
 kubectl --context "$CONTEXT" create secret generic learn-api-secrets \
     --from-literal=AZURE_TTS_SUBSCRIPTION_KEY="${AZURE_TTS_SUBSCRIPTION_KEY:-dev}" \
     --from-literal=AZURE_TTS_REGION="${AZURE_TTS_REGION:-dev}" \
-    --from-literal=S3_URL="${S3_URL:-dev}" \
+    --from-literal=S3_URL="${S3_URL:-https://dev.r2.cloudflarestorage.com}" \
     --from-literal=S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID:-dev}" \
     --from-literal=S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY:-dev}" \
     --dry-run=client -o yaml | kubectl --context "$CONTEXT" apply -f - >/dev/null

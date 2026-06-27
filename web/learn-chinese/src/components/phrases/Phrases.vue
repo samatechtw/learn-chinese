@@ -77,7 +77,9 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
   min-height: calc(100vh - $header-height);
 }
 .phrases {
-  padding: 96px 0 140px;
+  /* Keep horizontal padding from .container so content doesn't touch screen edges */
+  padding-top: 96px;
+  padding-bottom: 140px;
 }
 .header {
   display: flex;
@@ -133,13 +135,24 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 }
 @media (max-width: 720px) {
   .phrases {
-    padding: 88px 0 120px;
+    padding-top: 88px;
+    padding-bottom: 120px;
   }
   .hero-title {
     font-size: 30px;
   }
   .subtitle {
     font-size: 15px;
+  }
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .title-block {
+    min-width: 0;
+  }
+  .actions {
+    width: 100%;
   }
 }
 </style>

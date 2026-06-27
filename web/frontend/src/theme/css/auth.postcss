@@ -6,7 +6,7 @@
   padding: 160px 24px 120px;
   align-items: center;
   max-width: 440px;
-  width: 440px;
+  width: 100%;
   min-height: 640px;
   margin: 0 auto 0;
   color: black;
@@ -25,7 +25,16 @@
 .auth-form {
   margin: 0 auto;
   max-width: 320px;
-  width: 320px;
+  width: 100%;
+}
+
+@media (max-width: 480px) {
+  .auth-wrap {
+    padding: 120px 20px 96px;
+  }
+  .auth-title {
+    font-size: 34px;
+  }
 }
 .auth-subtitle {
   @mixin title-regular 17px;

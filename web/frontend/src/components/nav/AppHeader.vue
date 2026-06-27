@@ -111,12 +111,14 @@ header {
 .login-button-wrap {
   @mixin title-regular 15px;
   padding: 8px 16px;
+  white-space: nowrap;
 }
 .sign-up-button-wrap {
   @mixin title-regular 15px;
   border: 1px solid $color3;
   border-radius: 8px;
   padding: 8px 16px;
+  white-space: nowrap;
   transition: opacity 0.2s ease;
   &:hover {
     opacity: 0.7;
@@ -133,12 +135,6 @@ header {
 @media (max-width: 680px) {
   .links {
     display: none;
-  }
-  .header-drawer {
-    display: block;
-  }
-  .burger {
-    display: flex;
   }
 }
 @media (max-width: 720px) {
@@ -176,6 +172,27 @@ header {
   }
   .sign-up-button-wrap {
     padding: 6px 10px;
+  }
+}
+@media (max-width: 440px) {
+  .header {
+    padding-left: 14px;
+    padding-right: 14px;
+    gap: 8px;
+  }
+  .header-logo {
+    width: 44px;
+    height: 44px;
+  }
+  .company {
+    font-size: 17px;
+  }
+  .login-button-wrap {
+    padding: 8px 8px;
+  }
+  .login-button-wrap,
+  .sign-up-button-wrap {
+    font-size: 13px;
   }
 }
 </style>

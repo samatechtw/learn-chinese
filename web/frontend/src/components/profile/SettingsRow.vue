@@ -46,4 +46,19 @@ defineProps<{
   color: $text2;
   margin-top: 8px;
 }
+
+@media (max-width: 600px) {
+  .settings-row {
+    flex-direction: column;
+  }
+  .row-left {
+    max-width: 100%;
+    padding-right: 0;
+  }
+  .row-right {
+    margin-left: 0;
+    margin-top: 16px;
+    align-items: flex-start;
+  }
+}
 </style>

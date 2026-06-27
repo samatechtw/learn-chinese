@@ -29,3 +29,5 @@ data:
   APP_AUTH_SECRET: 'hj+7Dvc5QxP6nLCO814q1FuLDpMgg7sAe79cieSMIqs='
   AZURE_TTS_SUBSCRIPTION_KEY: dev
   AZURE_TTS_REGION: dev
+  OPENAI_TTS_MODEL: 'MediaTek-Research/BreezyVoice-300M'
+  OPENAI_TTS_VOICE: 'default'
