@@ -15,12 +15,45 @@
           <p class="subtitle">{{ ts('phrases.subtitle') }}</p>
         </div>
         <div class="actions">
-          <button type="button" class="action-btn" @click="setAll(false)">
-            {{ ts('phrases.expand_all') }}
-          </button>
-          <button type="button" class="action-btn" @click="setAll(true)">
-            {{ ts('phrases.collapse_all') }}
-          </button>
+          <div class="action-row">
+            <button
+              type="button"
+              class="action-btn flashcard-toggle"
+              :class="{ active: flashcard.enabled }"
+              :aria-pressed="flashcard.enabled"
+              @click="toggleFlashcard"
+            >
+              {{ ts('phrases.flashcards') }}
+            </button>
+            <template v-if="flashcard.enabled">
+              <button type="button" class="action-btn" @click="flipAll(false)">
+                {{ ts('phrases.show_chinese') }}
+              </button>
+              <button type="button" class="action-btn" @click="flipAll(true)">
+                {{ ts('phrases.show_english') }}
+              </button>
+              <button
+                type="button"
+                class="action-btn pinyin-toggle"
+                :class="{ active: flashcard.showPinyin }"
+                :aria-pressed="flashcard.showPinyin"
+                @click="togglePinyin"
+              >
+                {{ ts('phrases.pinyin') }}
+              </button>
+            </template>
+          </div>
+          <div class="action-row">
+            <button type="button" class="action-btn" @click="randomize">
+              {{ ts('phrases.randomize') }}
+            </button>
+            <button type="button" class="action-btn" @click="setAll(false)">
+              {{ ts('phrases.expand_all') }}
+            </button>
+            <button type="button" class="action-btn" @click="setAll(true)">
+              {{ ts('phrases.collapse_all') }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -28,7 +61,7 @@
 
       <div class="sections">
         <PhraseSection
-          v-for="section in phraseSections"
+          v-for="section in orderedSections"
           :key="section.id"
           :section="section"
           :collapsed="!!collapsed[section.id]"
@@ -45,13 +78,26 @@
 import { provide, reactive, ref } from 'vue'
 import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
+import { getLanguageBreadcrumbs, shuffleArray } from '@frontend/util/misc'
 import { phraseSections } from '@learn-chinese/util/phrases'
 import MoeDictionaryModal from '../vocab/MoeDictionaryModal.vue'
 import PhraseSection from './PhraseSection.vue'
 import { DictionaryKey } from './dictionary-key'
+import { FlashcardKey, FlashcardState } from './flashcard-key'
 
 const collapsed = reactive<Record<string, boolean>>({})
+
+// Local, shuffleable copy of the section order.
+const orderedSections = ref(
+  phraseSections.map((section) => ({ ...section, phrases: [...section.phrases] })),
+)
+
+const flashcard = reactive<FlashcardState>({
+  enabled: false,
+  flipAllToken: 0,
+  flipAllTo: false,
+  showPinyin: true,
+})
 
 const dictRef = ref<InstanceType<typeof MoeDictionaryModal> | null>(null)
 
@@ -65,7 +111,30 @@ const setAll = (value: boolean) => {
   }
 }
 
+const toggleFlashcard = () => {
+  flashcard.enabled = !flashcard.enabled
+}
+
+const togglePinyin = () => {
+  flashcard.showPinyin = !flashcard.showPinyin
+}
+
+// Shuffle each section's phrases independently (order is reset on page refresh).
+const randomize = () => {
+  orderedSections.value = orderedSections.value.map((section) => ({
+    ...section,
+    phrases: shuffleArray(section.phrases),
+  }))
+}
+
+// Snap every card to one side: false = Chinese (front), true = English (back).
+const flipAll = (toEnglish: boolean) => {
+  flashcard.flipAllTo = toEnglish
+  flashcard.flipAllToken++
+}
+
 provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
+provide(FlashcardKey, flashcard)
 </script>
 
 <style lang="postcss" scoped>
@@ -104,6 +173,14 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 }
 .actions {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
 }
 .action-btn {
@@ -121,6 +198,16 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 .action-btn:hover {
   background: #ffffff;
   box-shadow: 0 6px 14px rgba(50, 130, 184, 0.16);
+}
+.flashcard-toggle.active,
+.pinyin-toggle.active {
+  color: #ffffff;
+  background: $color3;
+  border-color: $color3;
+}
+.flashcard-toggle.active:hover,
+.pinyin-toggle.active:hover {
+  background: $color2;
 }
 .hint {
   @mixin text 14px;
@@ -153,6 +240,10 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
   }
   .actions {
     width: 100%;
+    align-items: stretch;
+  }
+  .action-row {
+    justify-content: flex-start;
   }
 }
 </style>

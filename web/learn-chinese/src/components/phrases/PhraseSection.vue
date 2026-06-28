@@ -13,7 +13,7 @@
       <span class="section-count">{{ section.phrases.length }}</span>
     </button>
     <div v-show="!collapsed" class="phrase-grid">
-      <PhraseItem v-for="(phrase, i) in section.phrases" :key="i" :phrase="phrase" />
+      <PhraseItem v-for="phrase in section.phrases" :key="phrase.zh" :phrase="phrase" />
     </div>
   </section>
 </template>

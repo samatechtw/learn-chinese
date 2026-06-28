@@ -14,12 +14,7 @@
       </svg>
     </button>
     <Modal :show="showModal" cls="dictionary-modal" @cancel="closeModal">
-      <div class="modal-header">
-        <div class="title">Dictionary</div>
-        <div class="subtitle">Powered by MoeDict /a endpoint</div>
-      </div>
       <form class="lookup-form" @submit.prevent="lookup(searchQuery)">
-        <label class="input-label" for="dictionary-word">Word</label>
         <div class="input-row">
           <input
             id="dictionary-word"
@@ -59,7 +54,13 @@
       </div>
       <div v-else class="results">
         <div class="entry-head">
-          <div class="headword">{{ entry.t }}</div>
+          <div class="entry-title">
+            <div class="headword">{{ entry.t }}</div>
+            <div v-for="(p, idx) in topPronunciations" :key="idx" class="pronunciation">
+              <span v-if="p.b" class="bopomofo">{{ p.b }}</span>
+              <span v-if="p.p" class="pinyin">{{ p.p }}</span>
+            </div>
+          </div>
           <div class="meta">
             <span v-if="entry.r">Radical: {{ cleanText(entry.r) }}</span>
             <span v-if="entry.c">Strokes: {{ entry.c }}</span>
@@ -78,7 +79,7 @@
           </div>
         </div>
         <div v-for="(heteronym, idx) in entry.h ?? []" :key="idx" class="heteronym">
-          <div class="pronunciation">
+          <div v-if="topPronunciations.length > 1" class="pronunciation">
             <span v-if="heteronym.b" class="bopomofo">{{ cleanText(heteronym.b) }}</span>
             <span v-if="heteronym.p" class="pinyin">{{ heteronym.p }}</span>
           </div>
@@ -158,6 +159,13 @@ const englishTranslations = computed(() => {
   if (!translations) return []
   return translations.English || translations.english || []
 })
+
+// Zhuyin and pinyin for each reading, surfaced next to the headword.
+const topPronunciations = computed(() =>
+  (entry.value?.h ?? [])
+    .map((heteronym) => ({ b: cleanText(heteronym.b), p: heteronym.p ?? '' }))
+    .filter((p) => p.b || p.p),
+)
 
 const cleanText = (text?: string): string => {
   if (!text) return ''
@@ -284,34 +292,11 @@ watch(
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
 }
 
-.modal-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.title {
-  @mixin title 20px;
-  color: $text1;
-}
-
-.subtitle {
-  @mixin text 14px;
-  color: $text2;
-}
-
 .lookup-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.input-label {
-  @mixin title-regular 13px;
-  color: $text2;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  margin-top: 14px;
 }
 
 .input-row {
@@ -393,6 +378,13 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.entry-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
 .headword {

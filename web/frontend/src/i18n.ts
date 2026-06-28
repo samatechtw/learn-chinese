@@ -67,6 +67,11 @@ const fallback: I18nObject = {
     hint: 'Tap a character for its dictionary definition. Tap the speaker to play the phrase.',
     expand_all: 'Expand all',
     collapse_all: 'Collapse all',
+    flashcards: 'Flashcards',
+    show_chinese: 'Show Chinese',
+    show_english: 'Show English',
+    randomize: 'Randomize',
+    pinyin: 'Pinyin',
   },
   home: {
     hero: 'Learn Languages',
