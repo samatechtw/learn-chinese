@@ -5,7 +5,8 @@ export const testConfig = convict({
   apiUrl: {
     doc: 'App API URL',
     format: String,
-    default: 'http://127.0.0.1:4051',
+    // The `pnpm dev` port. CI maps the in-cluster API to 4051 and sets API_URL.
+    default: 'http://127.0.0.1:4010',
     env: 'API_URL',
   },
   apiTestHelperUrl: {

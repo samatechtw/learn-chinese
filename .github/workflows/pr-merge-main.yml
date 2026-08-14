@@ -30,7 +30,7 @@ jobs:
           skip_after_successful_duplicate: 'true'
           # Changes to paths must be synced with pr-merge*.yml
           paths: '[".github/workflows/pr-commit.yml", "web/**", "backend/**", "*"]'
-          paths_ignore: '["**/README.md", "skaffold*.yaml"]'
+          paths_ignore: '["**/README.md"]'
 
   repo-metadata:
     name: Get repo metadata

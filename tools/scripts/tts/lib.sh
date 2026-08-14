@@ -31,8 +31,9 @@ set -a; source "$CONFIG_FILE"; set +a
 : "${LEARN_API_HOST:=127.0.0.1}"
 : "${LEARN_API_PORT:=4010}"
 : "${BREEZYVOICE_PORT:=4051}"
-: "${K8S_CONTEXT:=k3d-learn-dev}"
-: "${PG_POD:=postgresql-0}"
+: "${PGHOST:=127.0.0.1}"
+: "${PGPORT:=5433}"
+: "${PG_CONTAINER:=learn-dev-postgres}"
 : "${DB_NAME:=db_app}"
 : "${PGPASSWORD:=password}"
 
@@ -97,9 +98,30 @@ s3_list_languages() {
 # Number of objects under tts/<language>/.
 s3_count() { s3_list_objects "$1" | grep -c . || true; }
 
-# ---- Postgres (via the k3d pod; no local psql client on this box) ------------
-pg() { kubectl --context "$K8S_CONTEXT" exec -i "pod/$PG_POD" -- \
-         env PGPASSWORD="$PGPASSWORD" psql -U postgres -d "$DB_NAME" "$@"; }
+# ---- Postgres ---------------------------------------------------------------
+# `pnpm dev` runs Postgres in the learn-dev-postgres container with its port
+# published, so reach it with a host psql when there is one and `docker exec`
+# otherwise. Set PG_MODE=local|docker to force one.
+_pg_mode() {
+  if [[ -n "${PG_MODE:-}" ]]; then echo "$PG_MODE"; return; fi
+  if command -v psql >/dev/null 2>&1 &&
+     PGPASSWORD="$PGPASSWORD" psql -h "$PGHOST" -p "$PGPORT" -U postgres \
+       -d "$DB_NAME" -tAc 'SELECT 1' >/dev/null 2>&1; then
+    echo local
+  else
+    echo docker
+  fi
+}
+
+pg() {
+  case "$(_pg_mode)" in
+    local)
+      PGPASSWORD="$PGPASSWORD" psql -h "$PGHOST" -p "$PGPORT" -U postgres -d "$DB_NAME" "$@" ;;
+    *)
+      docker exec -i "$PG_CONTAINER" \
+        env PGPASSWORD="$PGPASSWORD" psql -U postgres -d "$DB_NAME" "$@" ;;
+  esac
+}
 
 # Single-quote-escape a value for inline SQL.
 sql_quote() { local s="${1//\'/\'\'}"; printf "'%s'" "$s"; }

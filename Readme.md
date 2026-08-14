@@ -6,14 +6,14 @@
 
 #### Docs
 
+- [Local development](docs/DEV.md)
+- [Adding environment variables](docs/ADD_ENV.md)
 - [TTS audio cache (R2 + restore/warm scripts)](docs/TTS.md)
-- [k3d local setup](docs/K3D_SETUP.md)
 
 #### Prerequisites
 
 - [PNPM](https://pnpm.io/)
-- For the local backend: Docker, [k3d](https://k3d.io), kubectl, and
-  [Skaffold](https://skaffold.dev) (see [k3d local setup](docs/K3D_SETUP.md))
+- Rust (stable) and Docker for the backend
 
 #### Setup
 
@@ -27,15 +27,17 @@ pnpm i
 
 #### Run
 
-Local development uses k3d + Skaffold for backend and Vite for frontend.
-
 ```bash
-# Start the backend (learn-api, api-test-helper, postgres) in k3d.
-pnpm skaffold:basic
+# Postgres (docker), learn-api, api-test-helper and the vite dev server
+pnpm dev
 
-# In another terminal, run the frontend in dev mode
-pnpm dev:web:run
+# After editing Rust: compile and wait for the API to serve the new binary
+pnpm dev:build
 ```
+
+The frontend hot-reloads. Rust is never rebuilt in the background — compiling is
+always explicit, and `pnpm dev:build` restarts the affected app for you. See
+[docs/DEV.md](docs/DEV.md) for ports, flags and configuration.
 
 **Build**
 

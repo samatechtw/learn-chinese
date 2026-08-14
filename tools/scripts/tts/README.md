@@ -40,7 +40,8 @@ that has no audio yet.
 ```bash
 cp config.env.example config.env   # then fill in R2 secrets + Postgres access
 ```
-`config.env` holds the secrets/ports and is gitignored (`*.env`).
+`config.env` holds the secrets/ports and is gitignored (`*.env`). `pnpm dev`
+reads it too, so ports set here apply to the whole dev stack (see docs/DEV.md).
 
 ## Restore the cache after a DB clear
 
@@ -61,8 +62,7 @@ restored rows leave those blank — cosmetic only, since cache hits look up by
 Guarantees the phrases page is fully cached, synthesizing anything missing.
 Needs `learn-api` running with a Chinese TTS provider reachable — start
 BreezyVoice with `./start-breezyvoice.sh` (it loads the model, ~15s, then serves
-on `:4051`); run learn-api and the frontend the normal way (`cargo run`,
-`pnpm dev:web:run`).
+on `:4051`); run learn-api and the frontend with `pnpm dev`.
 
 ```bash
 ./warm-phrases.sh                # restore phrase rows from R2, synthesize any gaps

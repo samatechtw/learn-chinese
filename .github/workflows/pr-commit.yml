@@ -25,7 +25,7 @@ jobs:
           skip_after_successful_duplicate: 'true'
           # Changes to paths must be synced with pr-merge*.yml
           paths: '[".github/workflows/pr-commit.yml", "web/**", "backend/**", "*"]'
-          paths_ignore: '["**/README.md", "skaffold*.yaml"]'
+          paths_ignore: '["**/README.md"]'
 
   check-format:
     needs: pre_job
@@ -245,13 +245,18 @@ jobs:
           run_number: ${{github.run_number}}
           ghcr_access_token: ${{secrets.GITHUB_TOKEN}}
       - name: Check the deployed service URL
+        # 4051/4052 are the host ports tools/k8s/ci/cluster-config.yaml maps to
+        # the learn-api / api-test-helper node ports.
         uses: jtalk/url-health-check-action@v3
         with:
-          url: http://127.0.0.1:3000/api/healthz
+          url: http://127.0.0.1:4051/api/healthz
           max-attempts: 20
           retry-delay: 5s
           retry-all: true
       - name: Run Learn API request tests
+        env:
+          API_URL: http://127.0.0.1:4051
+          API_TEST_HELPER_URL: http://127.0.0.1:4052
         run: |
           COMMAND="kubectl logs deploy/learn-api"
           $COMMAND || $COMMAND || $COMMAND
