@@ -42,93 +42,106 @@
           Use current card: <strong>{{ word }}</strong>
         </button>
       </form>
-      <div v-if="loading" class="status loading">
-        <Spinner :size="14" color="#3282b8" />
-        <span>Loading definition...</span>
-      </div>
-      <div v-else-if="error" class="status error">
-        {{ error }}
-      </div>
-      <div v-else-if="!entry" class="status hint">
-        Enter a word to see its dictionary entry.
-      </div>
-      <div v-else class="results">
-        <div class="entry-head">
-          <div class="entry-title">
-            <div class="headword">{{ entry.t }}</div>
-            <div v-for="(p, idx) in topPronunciations" :key="idx" class="pronunciation">
-              <span v-if="p.b" class="bopomofo">{{ p.b }}</span>
-              <span v-if="p.p" class="pinyin">{{ p.p }}</span>
-            </div>
+      <div
+        class="modal-body"
+        :style="bodyHeight != null ? { height: bodyHeight + 'px' } : undefined"
+      >
+        <div ref="bodyContent">
+          <div v-if="loading" class="status loading">
+            <Spinner :size="14" color="#3282b8" />
+            <span>Loading definition...</span>
           </div>
-          <div class="meta">
-            <span v-if="entry.r">Radical: {{ cleanText(entry.r) }}</span>
-            <span v-if="entry.c">Strokes: {{ entry.c }}</span>
+          <div v-else-if="error" class="status error">
+            {{ error }}
           </div>
-          <div v-if="englishTranslations.length" class="translations">
-            <div class="label">English</div>
-            <div class="values">
-              <div
-                v-for="(t, idx) in englishTranslations"
-                :key="idx"
-                class="translation-line"
-              >
-                {{ t }}
+          <div v-else-if="!entry" class="status hint">
+            Enter a word to see its dictionary entry.
+          </div>
+          <div v-else class="results">
+            <div class="entry-head">
+              <div class="entry-title">
+                <div class="headword">{{ entry.t }}</div>
+                <div
+                  v-for="(p, idx) in topPronunciations"
+                  :key="idx"
+                  class="pronunciation"
+                >
+                  <span v-if="p.b" class="bopomofo">{{ p.b }}</span>
+                  <span v-if="p.p" class="pinyin">{{ p.p }}</span>
+                </div>
+              </div>
+              <div class="meta">
+                <span v-if="entry.r">Radical: {{ cleanText(entry.r) }}</span>
+                <span v-if="entry.c">Strokes: {{ entry.c }}</span>
+              </div>
+              <div v-if="englishTranslations.length" class="translations">
+                <div class="label">English</div>
+                <div class="values">
+                  <div
+                    v-for="(t, idx) in englishTranslations"
+                    :key="idx"
+                    class="translation-line"
+                  >
+                    {{ t }}
+                  </div>
+                </div>
               </div>
             </div>
+            <div v-for="(heteronym, idx) in entry.h ?? []" :key="idx" class="heteronym">
+              <div v-if="topPronunciations.length > 1" class="pronunciation">
+                <span v-if="heteronym.b" class="bopomofo">{{
+                  cleanText(heteronym.b)
+                }}</span>
+                <span v-if="heteronym.p" class="pinyin">{{ heteronym.p }}</span>
+              </div>
+              <div
+                v-for="(definition, defIdx) in visibleDefinitions(heteronym, idx)"
+                :key="defIdx"
+                class="definition"
+              >
+                <div class="definition-head">
+                  <span v-if="definition.type" class="type">{{
+                    cleanText(definition.type)
+                  }}</span>
+                </div>
+                <div v-if="definition.f" class="definition-text">
+                  {{ cleanText(definition.f) }}
+                </div>
+                <div v-if="definition.e?.length" class="supporting">
+                  <span class="label">Examples</span>
+                  <ul>
+                    <li v-for="(example, i) in definition.e" :key="i">
+                      {{ cleanText(example) }}
+                    </li>
+                  </ul>
+                </div>
+                <div v-if="definition.q?.length" class="supporting">
+                  <span class="label">Quotes</span>
+                  <ul>
+                    <li v-for="(quote, i) in definition.q" :key="i">
+                      {{ cleanText(quote) }}
+                    </li>
+                  </ul>
+                </div>
+                <div v-if="definition.l?.length" class="supporting">
+                  <span class="label">Related</span>
+                  <ul>
+                    <li v-for="(link, i) in definition.l" :key="i">
+                      {{ cleanText(link) }}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <button
+                v-if="(heteronym.d?.length ?? 0) > maxDefinitions"
+                type="button"
+                class="show-more"
+                @click="toggleHeteronym(idx)"
+              >
+                {{ heteronymExpanded[idx] ? 'Show less' : 'Show more' }}
+              </button>
+            </div>
           </div>
-        </div>
-        <div v-for="(heteronym, idx) in entry.h ?? []" :key="idx" class="heteronym">
-          <div v-if="topPronunciations.length > 1" class="pronunciation">
-            <span v-if="heteronym.b" class="bopomofo">{{ cleanText(heteronym.b) }}</span>
-            <span v-if="heteronym.p" class="pinyin">{{ heteronym.p }}</span>
-          </div>
-          <div
-            v-for="(definition, defIdx) in visibleDefinitions(heteronym, idx)"
-            :key="defIdx"
-            class="definition"
-          >
-            <div class="definition-head">
-              <span v-if="definition.type" class="type">{{
-                cleanText(definition.type)
-              }}</span>
-            </div>
-            <div v-if="definition.f" class="definition-text">
-              {{ cleanText(definition.f) }}
-            </div>
-            <div v-if="definition.e?.length" class="supporting">
-              <span class="label">Examples</span>
-              <ul>
-                <li v-for="(example, i) in definition.e" :key="i">
-                  {{ cleanText(example) }}
-                </li>
-              </ul>
-            </div>
-            <div v-if="definition.q?.length" class="supporting">
-              <span class="label">Quotes</span>
-              <ul>
-                <li v-for="(quote, i) in definition.q" :key="i">
-                  {{ cleanText(quote) }}
-                </li>
-              </ul>
-            </div>
-            <div v-if="definition.l?.length" class="supporting">
-              <span class="label">Related</span>
-              <ul>
-                <li v-for="(link, i) in definition.l" :key="i">
-                  {{ cleanText(link) }}
-                </li>
-              </ul>
-            </div>
-          </div>
-          <button
-            v-if="(heteronym.d?.length ?? 0) > maxDefinitions"
-            type="button"
-            class="show-more"
-            @click="toggleHeteronym(idx)"
-          >
-            {{ heteronymExpanded[idx] ? 'Show less' : 'Show more' }}
-          </button>
         </div>
       </div>
     </Modal>
@@ -136,7 +149,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { Modal, Spinner } from '@frontend/components/widgets'
 import { IMoeDictEntry, IMoeDictHeteronym } from '@frontend/types/api'
 
@@ -151,6 +164,27 @@ const loading = ref(false)
 const error = ref('')
 const entry = ref<IMoeDictEntry | null>(null)
 const heteronymExpanded = reactive<Record<number, boolean>>({})
+
+// Measures the modal body's content height to use as the CSS `height` for
+// transitions. Ignored while loading so the modal uses the previous size during
+// lookup instead of animating down to the spinner and back up again.
+const bodyContent = ref<HTMLElement>()
+const bodyHeight = ref<number | null>(null)
+let bodyResizeObserver: ResizeObserver | null = null
+
+watch(bodyContent, (el) => {
+  bodyResizeObserver?.disconnect()
+  bodyResizeObserver = null
+  bodyHeight.value = null
+  if (el) {
+    bodyResizeObserver = new ResizeObserver(() => {
+      if (!loading.value) bodyHeight.value = el.scrollHeight
+    })
+    bodyResizeObserver.observe(el)
+  }
+})
+
+onUnmounted(() => bodyResizeObserver?.disconnect())
 
 const maxDefinitions = 2
 
@@ -347,11 +381,22 @@ watch(
   padding: 0;
 }
 
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  justify-content: center;
+  min-height: 30vh;
+  margin-top: 12px;
+  overflow: hidden;
+  transition: height 0.25s ease;
+}
+
 .status {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin-top: 8px;
+  justify-content: center;
   color: $text2;
 }
 
@@ -364,7 +409,6 @@ watch(
 }
 
 .results {
-  margin-top: 12px;
   display: flex;
   flex-direction: column;
   gap: 16px;
