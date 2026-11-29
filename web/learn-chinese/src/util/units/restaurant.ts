@@ -7,7 +7,7 @@ export const restaurantUnit: IUnit = {
   description:
     'Ordering food, reading menus, and common phrases for dining out in Taiwan.',
   icon: '🍜',
-  color: '#c2410c',
+  color: '#ea580c',
   phrases: [
     { id: 'caidan', chinese: '菜單', pinyin: 'càidān', english: 'menu' },
     {

@@ -12,11 +12,12 @@
         <div class="compare-value">{{ correctAnswer }}</div>
       </div>
     </div>
-    <div v-if="phraseInfo" class="answer-reveal small">
-      <div class="reveal-chinese">{{ phraseInfo.chinese }}</div>
-      <div class="reveal-pinyin">{{ phraseInfo.pinyin }}</div>
-      <div class="reveal-english">{{ phraseInfo.english }}</div>
-    </div>
+    <UnitAnswerReveal
+      v-if="phraseInfo"
+      small
+      :phrase-info="phraseInfo"
+      :auto-play="autoPlay"
+    />
     <div v-else-if="question?.displayText" class="answer-reveal small">
       <div class="reveal-english">{{ question.displayText }}</div>
     </div>
@@ -26,19 +27,17 @@
 
 <script lang="ts" setup>
 import { IUnitPhrase, IUnitQuestion } from '@learn-chinese/types'
+import UnitAnswerReveal from './UnitAnswerReveal.vue'
 
 defineProps<{
   correctAnswer: string
   phraseInfo: IUnitPhrase | null
   question: IUnitQuestion | null
   wrongAnswer: string
+  autoPlay?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'goNext'): void
 }>()
 </script>
-
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>

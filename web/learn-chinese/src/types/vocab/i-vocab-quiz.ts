@@ -7,9 +7,7 @@ export type VocabQuizCount = 'all' | '5' | '10' | '15' | '20' | '30'
 export type VocabQuizOrder = 'random' | 'difficult'
 
 export type VocabQuestionType =
-  | 'EnglishToChinese'
-  | 'ChineseToPinyin'
-  | 'ChineseToEnglish'
+  'EnglishToChinese' | 'ChineseToPinyin' | 'ChineseToEnglish'
 
 export interface IVocabQuizOptions {
   hskLevel: VocabHSKLevel

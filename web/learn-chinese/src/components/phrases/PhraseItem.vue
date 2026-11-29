@@ -16,20 +16,11 @@
           <span v-else class="punct">{{ char.value }}</span>
         </template>
       </div>
-      <button
-        type="button"
-        class="audio-btn"
-        :class="{ playing: isPlaying }"
-        :title="`Play ${phrase.zh}`"
-        :disabled="isPlaying"
-        @click="play"
-      >
-        <Spinner v-if="isPlaying" :size="14" color="#3282b8" />
-        <Sound v-else class="audio-icon" />
-      </button>
+      <AudioButton :text="spoken" :title="`Play ${phrase.zh}`" :auto-play="autoPlay" />
     </div>
     <div class="pinyin">{{ phrase.pinyin }}</div>
     <div class="english">{{ phrase.en }}</div>
+    <slot />
   </div>
 
   <!-- Flashcard: Chinese on the front, English on the back, click to flip. -->
@@ -72,40 +63,28 @@
         <div class="flash-english">{{ phrase.en }}</div>
       </div>
     </div>
-    <button
-      type="button"
-      class="audio-btn flashcard-audio"
-      :class="{ playing: isPlaying }"
-      :title="`Play ${phrase.zh}`"
-      :disabled="isPlaying"
-      @click.stop="play"
-      @keydown.enter.stop
-      @keydown.space.stop
-    >
-      <Spinner v-if="isPlaying" :size="14" color="#3282b8" />
-      <Sound v-else class="audio-icon" />
-    </button>
+    <AudioButton class="flashcard-audio" :text="spoken" :title="`Play ${phrase.zh}`" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, inject, ref, watch } from 'vue'
-import { Spinner } from '@frontend/components/widgets'
-import { Sound } from '@frontend/components/svg'
 import { IPhrase } from '@learn-chinese/types'
+import { AudioButton } from '@learn-chinese/components/widgets'
 import { isLookupChar } from '@learn-chinese/util/phrases'
-import { playChineseAudio } from '@learn-chinese/util/speech'
 import { DictionaryKey } from './dictionary-key'
 import { FlashcardKey } from './flashcard-key'
 
+// The default slot adds content under the English (e.g. a menu term's parts and note).
+// `autoPlay` speaks the phrase when the card appears (learn cards).
 const props = defineProps<{
   phrase: IPhrase
+  autoPlay?: boolean
 }>()
 
 const openDictionary = inject(DictionaryKey, undefined)
 const flashcard = inject(FlashcardKey, undefined)
 
-const isPlaying = ref(false)
 // Per-card flip state: false = Chinese (front), true = English (back).
 const flipped = ref(false)
 
@@ -143,38 +122,25 @@ const chars = computed(() =>
   })),
 )
 
-const play = async () => {
-  if (isPlaying.value) {
-    return
-  }
-  isPlaying.value = true
-  try {
-    await playChineseAudio(props.phrase.zh)
-  } finally {
-    isPlaying.value = false
-  }
-}
+const spoken = computed(() => props.phrase.audio ?? props.phrase.zh)
 </script>
 
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
 .phrase-item {
+  @mixin surface-card;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(50, 130, 184, 0.16);
-  box-shadow: 0 6px 18px rgba(15, 76, 117, 0.06);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     border-color 0.18s ease;
 }
 .phrase-item:hover {
-  border-color: rgba(50, 130, 184, 0.32);
+  border-color: var(--accent-light);
   box-shadow: 0 12px 26px rgba(15, 76, 117, 0.12);
 }
 .phrase-top {
@@ -205,48 +171,16 @@ const play = async () => {
     background-color 0.12s ease;
 }
 .char:hover {
-  color: $color3;
-  background: rgba(50, 130, 184, 0.12);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .punct {
   padding: 0 1px;
   color: $color1;
 }
-.audio-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(50, 130, 184, 0.18);
-  background: rgba(238, 247, 255, 0.7);
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-.audio-btn:disabled {
-  cursor: default;
-}
-.audio-btn:hover:not(:disabled) {
-  background: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(50, 130, 184, 0.22);
-}
-.audio-btn.playing {
-  background: #ffffff;
-}
-.audio-icon {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
 .pinyin {
   @mixin text 14px;
-  color: $color3;
+  color: var(--accent);
 }
 .english {
   @mixin text 15px;
@@ -262,7 +196,7 @@ const play = async () => {
   cursor: pointer;
 }
 .phrase-item.flashcard:focus-visible {
-  outline: 2px solid $color3;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .flashcard-inner {
@@ -306,7 +240,7 @@ const play = async () => {
 }
 .flash-pinyin {
   @mixin text 14px;
-  color: $color3;
+  color: var(--accent);
 }
 .flashcard-audio {
   position: absolute;

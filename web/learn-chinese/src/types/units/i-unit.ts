@@ -1,14 +1,14 @@
+// PinyinSelect renders like TranslatePhrase, with pinyin options
 export type UnitQuestionType =
-  | 'FillInBlank'
-  | 'TranslatePhrase'
-  | 'OrderCharacters'
-  | 'ListenSelect'
+  'FillInBlank' | 'TranslatePhrase' | 'OrderCharacters' | 'ListenSelect' | 'PinyinSelect'
 
 export interface IUnitPhrase {
   id: string
   chinese: string
   pinyin: string
   english: string
+  // TTS text when it differs from `chinese`, or clips played in sequence
+  audio?: string | string[]
 }
 
 export interface IUnitSentence {
@@ -41,7 +41,15 @@ export interface IUnitQuestion {
   wordBank?: string[] // all words (correct + distractors), shuffled
   // audio
   audioText?: string
+  // Play audioText when the question appears (respects the audio toggle)
+  autoPlay?: boolean
   skippable?: boolean
+  // Badge text; defaults to a label for the type
+  label?: string
+  // Options are Chinese, rendered larger
+  optionsZh?: boolean
+  // A re-queued copy of a missed question; doesn't count toward the score
+  retry?: boolean
 }
 
 export interface IUnit {

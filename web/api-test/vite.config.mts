@@ -1,6 +1,6 @@
 import Vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
-import { tsconfigBaseAliases } from '../frontend/tsconfig-base-aliases'
+import { tsconfigBaseAliases } from '../frontend/tsconfig-base-aliases.ts'
 
 export default defineConfig({
   assetsInclude: /\.(pdf|jpg|png|webm|mp4|svg|wasm)$/,
@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
     alias: {
-      ...tsconfigBaseAliases(__dirname),
+      ...tsconfigBaseAliases(),
     },
   },
   test: {

@@ -46,6 +46,9 @@ jobs:
       - name: Lint style
         if: success() || failure()
         run: npm run lint:style
+      - name: Unit test web
+        if: success() || failure()
+        run: npm run test:web
 
   build-apps:
     needs: pre_job
@@ -72,7 +75,8 @@ jobs:
           fetch-depth: 0
       - run: |
           rustup set auto-self-update disable
-          rustup toolchain install 1.80.1 --profile minimal
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup default 1.97.1
       - name: Cache build
         uses: Swatinem/rust-cache@v2
         with:

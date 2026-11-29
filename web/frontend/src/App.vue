@@ -28,6 +28,7 @@ onMounted(async () => {
 @import '@theme/css/app.postcss';
 @import '@theme/css/auth.postcss';
 @import '@theme/css/quiz.postcss';
+@import '@theme/css/lesson.postcss';
 
 html,
 body {

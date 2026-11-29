@@ -446,7 +446,7 @@ watch(
 }
 .question-text {
   @mixin title 32px;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 .future-note {
   @mixin text 13px;

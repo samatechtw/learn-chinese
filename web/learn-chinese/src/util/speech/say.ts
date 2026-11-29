@@ -1,8 +1,12 @@
 import { store } from '@frontend/store'
 import { playChineseTts } from './tts'
 
-export const sayChineseText = async (text: string) => {
-  if (!store.misc.playAudio.value || !text.trim()) {
+const hasText = (text: string | string[]) =>
+  (Array.isArray(text) ? text : [text]).some((t) => t.trim())
+
+// Automatic playback: respects the user's audio toggle (store.misc.playAudio).
+export const sayChineseText = async (text: string | string[]) => {
+  if (!store.misc.playAudio.value || !hasText(text)) {
     return
   }
   try {
@@ -12,8 +16,9 @@ export const sayChineseText = async (text: string) => {
   }
 }
 
-export const playChineseAudio = async (text: string) => {
-  if (!text.trim()) {
+// Explicit playback from a 🔊 button: always plays.
+export const playChineseAudio = async (text: string | string[]) => {
+  if (!hasText(text)) {
     return
   }
   try {

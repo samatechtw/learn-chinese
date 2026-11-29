@@ -1,6 +1,6 @@
 <h2 align='center'>Learn Chinese</h2>
 
-<p align='center'>Study aids, quizzes, and flashcards for learning traditional Chinese mandarin.</p>
+<p align='center'>Study aids, quizzes, and flashcards for learning traditional (Taiwanese) Mandarin, plus Vietnamese.</p>
 
 <br>
 
@@ -35,9 +35,8 @@ pnpm dev
 pnpm dev:build
 ```
 
-The frontend hot-reloads. Rust is never rebuilt in the background — compiling is
-always explicit, and `pnpm dev:build` restarts the affected app for you. See
-[docs/DEV.md](docs/DEV.md) for ports, flags and configuration.
+The frontend hot-reloads. Rust isn't rebuilt automatically; `pnpm dev:build`
+rebuilds and restarts the affected app. See [docs/DEV.md](docs/DEV.md) for details.
 
 **Build**
 
@@ -51,11 +50,16 @@ pnpm prod:web:preview
 
 ### Development
 
-**Add a new frontend folder/module**
+**Add a new shared frontend folder**
 
-- Create the folder in `web/src`
-- Create `index.ts` and export any files used externally
-- Add to tsconfig `paths`
+- Create the folder in `web/frontend/src` with an `index.ts` that exports its public API
+- Add an `@frontend/...` entry to `paths` in `tsconfig.base.json` (vite reads its aliases from there)
 
-**Generate pinyin/zhuyin from characters**
-npx esno --tsconfig ./tools/scripts/tsconfig.json ./tools/scripts/character-info.ts
+Folders inside `web/learn-chinese/src` and `web/learn-vietnamese/src` need no setup;
+`@learn-chinese/*` and `@learn-vietnamese/*` already cover them.
+
+**Generate zhuyin for a character set** (looks each entry up in the MOE dictionary)
+
+```bash
+./node_modules/.bin/tsx --tsconfig ./tools/scripts/tsconfig.json ./tools/scripts/character-info.ts
+```

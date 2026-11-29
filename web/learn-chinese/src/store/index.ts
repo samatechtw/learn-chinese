@@ -1,3 +1,4 @@
+export * from './menu-store'
 export * from './store'
 export * from './vocab-store'
 export * from './zhuyin-store'

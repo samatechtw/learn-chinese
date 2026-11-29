@@ -1,16 +1,14 @@
-use rand;
 use tokio::task;
 
-use argon2::password_hash::SaltString;
-use argon2::{password_hash, Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
+use argon2::password_hash::{self, phc::PasswordHash, PasswordHasher, PasswordVerifier};
+use argon2::Argon2;
 
 use super::db_error::DbError;
 
 pub async fn hash(password: String) -> Result<String, DbError> {
     task::spawn_blocking(move || {
-        let salt = SaltString::generate(rand::thread_rng());
         Ok(Argon2::default()
-            .hash_password(password.as_bytes(), &salt)
+            .hash_password(password.as_bytes())
             .map_err(|_| DbError::Password("Failed to hash password".into()))?
             .to_string())
     })
@@ -25,7 +23,7 @@ pub fn verify(password: String, hash: &str) -> Result<bool, DbError> {
 
     match res {
         Ok(()) => Ok(true),
-        Err(password_hash::Error::Password) => Ok(false),
+        Err(password_hash::Error::PasswordInvalid) => Ok(false),
         Err(_) => Err(DbError::Password("Failed to verify password".into())),
     }
 }

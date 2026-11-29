@@ -60,7 +60,3 @@ const toggleType = (type: UnitQuestionType) => {
   }
 }
 </script>
-
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>

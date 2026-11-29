@@ -9,7 +9,9 @@ backend/api-test-helper    test-only server used by web/api-test
 backend/db-app             migrations + seeding (backend/db-app/migrations)
 backend/lib-api            shared backend code
 backend/lib-types          shared types
-web/frontend               the Vite app (Chinese + Vietnamese)
+web/frontend               the Vite app shell: router, nav, auth, shared widgets
+web/learn-chinese          Chinese pages, mounted into web/frontend
+web/learn-vietnamese       Vietnamese pages, mounted into web/frontend
 web/api-test               API request tests (vitest)
 tools/scripts/dev.mjs      the local dev runner
 tools/k8s/ci               manifests CI deploys — not used locally
@@ -64,18 +66,96 @@ Notes:
 
 Frontend changes need none of this — vite hot-reloads.
 
+## Frontend
+
+One vite app built from three packages. `web/learn-chinese` and
+`web/learn-vietnamese` each export their routes (`chineseRoutes`,
+`vietnameseRoutes`), which `web/frontend/src/router.ts` mounts. They have no
+build of their own; vite aliases each to its `src/index.ts`.
+
+Imports cross packages through aliases:
+- `@frontend/<folder>` — each shared folder is a barrel `index.ts` with its own
+  entry in `tsconfig.base.json` `paths`. Vite reads its aliases from there, so a
+  new shared folder needs a new entry.
+- `@learn-chinese/*`, `@learn-vietnamese/*`, `@theme/*` — wildcards, no setup.
+
+Where things go in `web/learn-chinese/src` (Vietnamese mirrors the shape):
+- **A page**: `views/<Name>Page.vue` plus a route in `routes.ts`. Its card on
+  `/chinese` is an entry in the `tools` array of `components/home/HomeHero.vue`.
+- **Lesson content** is TS data, not API data: phrases in
+  `util/phrases/phrases.ts`, units in `util/units/*.ts` (listed in `allUnits`),
+  character sets in `util/characters/`, menu modules in `util/menus/` (below).
+- **A menu module** teaches one real menu, term by term, with mastery tracking
+  (`store/menu-store.ts`). Its data file (`util/menus/dumpling-menu.ts`) uses only
+  `import type` with relative paths, because the TTS tooling loads it under plain
+  tsx; the photo is attached in `util/menus/index.ts`. `validateMenu` (run by
+  `pnpm test:web`) fails if anything printed on the sheet isn't taught in a lesson.
+- **Lesson flow**: `components/units/use-lesson-runner.ts` is the question state
+  machine behind both `UnitLesson` and `MenuLesson`; `LessonStage.vue` renders its
+  cards and hands unknown question types to a slot.
+- **Types**: `types/<area>/i-*.ts`, re-exported through the barrels.
+- **Persisted state**: a `@samatech/vue-store` `useModule` with
+  `LocalStoragePlugin` (see `store/vocab-store.ts`), added to `ChineseStore` in
+  `store/store.ts`. Bump the module's `version` when its state shape changes —
+  that resets what browsers have stored.
+- **UI strings**: `ts('key')` from `@frontend/i18n`, backed by one English table in
+  `web/frontend/src/i18n.ts` shared by both languages. The unit lesson components
+  hardcode English instead.
+
+Audio comes from `@learn-chinese/util/speech`, and both helpers call
+`GET /api/tts/chinese`. Use `sayChineseText(text)` for automatic playback; it
+respects the user's audio toggle (`store.misc.playAudio`). Use
+`playChineseAudio(text)` for an explicit 🔊 button, or the `AudioButton` widget
+(`components/widgets`). Both take several texts to play in sequence. Uncached text
+takes 5+ s to synthesize; the phrases page and the menu modules are pre-warmed
+(`tools/scripts/tts/dump-phrases.mjs` lists what gets warmed).
+
+A phrase or menu term's `audio` field replaces the TTS text when `zh` reads wrong.
+BreezyVoice accepts inline 注音 to force a reading (`單價[:ㄐㄧㄚ4]`), but only at
+the **end** of the text: its normalizer drops the character before a mid-text
+annotation.
+
+The dictionary popup is `components/vocab/MoeDictionaryModal.vue`, which queries
+moedict.tw from the browser. A page mounts one and `provide`s an opener under
+`DictionaryKey`, so any nested character can open it; see `components/phrases/`.
+
+Styles are `<style lang="postcss" scoped>` with
+`@import '@theme/css/defines.postcss'`, which supplies the `$color*` / `$text*`
+variables and the `@mixin title` / `@mixin text` font mixins, plus the shared
+`pill-button`, `surface-card`, `accent-button` and `accent-page` mixins. Those
+draw their colors from accent variables: a page sets `--accent` (e.g. a unit's
+`color`) and the `accent-scope` class, and everything inside re-tints. Question,
+result and summary cards come from `@theme/css/lesson.postcss`, which applies
+inside `.lesson-scope`. Page wrappers use
+`.container`: set their vertical padding with `padding-top` / `padding-bottom`,
+because the `padding` shorthand wipes the container's side padding and content
+touches the screen edge on mobile.
+
 ## Tests and checks
 
 ```bash
 pnpm api-test        # API request tests; needs the dev stack up
+pnpm prod:web:build  # frontend build
 pnpm lint            # oxlint
 pnpm lint:style      # stylelint
 pnpm format:check    # prettier
+pnpm test:web        # learn-chinese unit tests (vitest)
 cd backend && cargo test
 ```
 
 `pnpm api-test` resets the database through api-test-helper, so it wipes
 whatever is in the dev database.
+
+The frontend's only unit tests are `pnpm test:web` (menu data and question
+building), and no check type-checks it. Vite strips types
+without checking them, so a green `pnpm prod:web:build` says nothing about type
+errors (`vue-tsc` currently reports ~24 pre-existing ones).
+
+TypeScript is 7, which has no JS compiler API, so
+`web/frontend/tsconfig-base-aliases.ts` reads `tsconfig.base.json` with
+`JSON.parse`: keep that file free of comments and trailing commas. Its `paths`
+start with `./` and resolve from the repo root; TypeScript 7 removed `baseUrl`.
+vue-tsc can't run on TypeScript 7, so run it with `typescript@5.9`.
 
 ## Conventions
 

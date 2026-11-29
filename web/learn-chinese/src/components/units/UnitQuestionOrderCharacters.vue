@@ -4,12 +4,13 @@
     <div class="order-prompt">{{ question.displayText }}</div>
     <div class="order-selected" :class="{ empty: selectedWords.length === 0 }">
       <span v-if="selectedWords.length === 0" class="order-placeholder"
-        >Tap words below to build the sentence</span
+        >Tap the pieces below in order</span
       >
       <button
         v-for="(word, i) in selectedWords"
         :key="`sel-${i}`"
         class="word-chip selected"
+        lang="zh-Hant"
         @click="emit('deselectWord', i)"
       >
         {{ word }}
@@ -20,6 +21,7 @@
         v-for="(word, i) in remainingWords"
         :key="`bank-${i}`"
         class="word-chip"
+        lang="zh-Hant"
         @click="emit('selectWord', i)"
       >
         {{ word }}
@@ -51,7 +53,3 @@ const emit = defineEmits<{
   (e: 'submitOrderAnswer'): void
 }>()
 </script>
-
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>

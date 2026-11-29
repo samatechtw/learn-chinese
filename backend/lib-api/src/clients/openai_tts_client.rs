@@ -28,8 +28,11 @@ impl OpenAiTtsClient {
         }
 
         Self {
+            // BreezyVoice takes ~20 s for a six-character phrase. A shorter timeout
+            // falls back to Azure while BreezyVoice keeps synthesizing the abandoned
+            // request, so retries pile up work on a single-worker server.
             client: Client::builder()
-                .timeout(std::time::Duration::from_secs(15))
+                .timeout(std::time::Duration::from_secs(60))
                 .build()
                 .unwrap_or_else(|_| Client::new()),
             base_url: normalized_base_url,

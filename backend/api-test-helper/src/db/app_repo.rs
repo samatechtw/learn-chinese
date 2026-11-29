@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use lib_api::db::db_error::DbError;
-use sqlx::PgPool;
+use sqlx::{AssertSqlSafe, PgPool};
 
 pub type DynAppRepo = Arc<dyn AppRepoTrait + Send + Sync>;
 
@@ -26,10 +26,10 @@ impl AppRepoTrait for AppRepo {
         let tables = vec!["users"];
 
         for table in tables.iter() {
-            let result = sqlx::query(&format!(
+            let result = sqlx::query(AssertSqlSafe(format!(
                 r#"TRUNCATE TABLE "{}" RESTART IDENTITY CASCADE"#,
                 table
-            ))
+            )))
             .execute(&self.db)
             .await;
             if let Err(e) = result {

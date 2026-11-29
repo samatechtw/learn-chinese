@@ -38,6 +38,18 @@ export const chineseRoutes: RouteRecordRaw[] = [
     component: () => import('./views/PhrasesPage.vue'),
   },
   {
+    path: '/chinese/menus/:menuId',
+    name: 'MenuModule',
+    meta: { title: 'Menu' },
+    component: () => import('./views/MenuModulePage.vue'),
+  },
+  {
+    path: '/chinese/menus/:menuId/:lessonId',
+    name: 'MenuLesson',
+    meta: { title: 'Menu Lesson' },
+    component: () => import('./views/MenuLessonPage.vue'),
+  },
+  {
     path: '/units/:unitId',
     name: 'UnitLesson',
     meta: { title: 'Unit Lesson' },

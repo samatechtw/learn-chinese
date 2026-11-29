@@ -1,20 +1,25 @@
 <template>
   <div class="card active-card">
     <div class="question-type-badge">{{ questionTypeLabel }}</div>
-    <div class="question-text big-chinese">{{ question.displayText }}</div>
-    <button
-      v-if="question.audioText"
-      class="audio-btn"
-      :class="{ playing: isPlaying }"
-      @click="emit('playAudio', question.audioText)"
+    <div
+      class="question-text"
+      :class="{ latin: !displayZh }"
+      :lang="displayZh ? 'zh-Hant' : undefined"
     >
-      <span class="audio-icon">🔊</span>
-    </button>
+      {{ question.displayText }}
+    </div>
+    <AudioButton
+      v-if="question.audioText"
+      :text="question.audioText"
+      :auto-play="question.autoPlay"
+    />
     <div class="options-grid">
       <button
         v-for="opt in question.options"
         :key="opt"
         class="option-btn"
+        :class="{ 'chinese-opt': question.optionsZh }"
+        :lang="question.optionsZh ? 'zh-Hant' : undefined"
         @click="emit('submitAnswer', opt)"
       >
         {{ opt }}
@@ -24,20 +29,22 @@
 </template>
 
 <script lang="ts" setup>
+import { computed } from 'vue'
 import { IUnitQuestion } from '@learn-chinese/types'
+import { AudioButton } from '@learn-chinese/components/widgets'
+import { isLookupChar } from '@learn-chinese/util/phrases'
 
-defineProps<{
-  isPlaying: boolean
+const props = defineProps<{
   question: IUnitQuestion
   questionTypeLabel: string
 }>()
 
 const emit = defineEmits<{
-  (e: 'playAudio', text: string): void
   (e: 'submitAnswer', answer: string): void
 }>()
-</script>
 
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>
+// Chinese prompts render large; English or digit prompts render smaller
+const displayZh = computed(() =>
+  Array.from(props.question.displayText ?? '').some(isLookupChar),
+)
+</script>

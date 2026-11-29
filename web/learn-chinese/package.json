@@ -9,12 +9,17 @@
   "files": [
     "src"
   ],
-  "scripts": {},
+  "scripts": {
+    "test": "vitest run"
+  },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "dependencies": {
     "vue": "catalog:",
     "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "vitest": "5.0.1"
   }
 }

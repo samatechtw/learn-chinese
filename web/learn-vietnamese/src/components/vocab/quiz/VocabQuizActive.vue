@@ -128,7 +128,7 @@ const spokenWord = computed(() => {
   justify-content: center;
   text-align: center;
   overflow: hidden;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   box-shadow: 0 10px 20px rgba(249, 115, 22, 0.25);
 

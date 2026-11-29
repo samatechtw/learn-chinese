@@ -1,11 +1,11 @@
 use lib_api::db::db_error::DbError;
 use lib_api::db::db_setup::wait_db;
 use lib_types::shared::core::ExecEnv;
-use sqlx::PgPool;
+use sqlx::{AssertSqlSafe, PgPool};
 
 async fn db_query_helper(pool: &PgPool, db_name: &str, query: &str) -> Result<(), sqlx::Error> {
     let query = str::replace(query, "$1", db_name);
-    sqlx::query(&query).execute(pool).await?;
+    sqlx::query(AssertSqlSafe(query)).execute(pool).await?;
     Ok(())
 }
 

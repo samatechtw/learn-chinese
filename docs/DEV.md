@@ -103,7 +103,12 @@ pnpm api-test            # in another
 ```
 
 The tests reset the database through `api-test-helper`, so they will clear
-whatever is in the dev database.
+whatever is in the dev database. The same reset by hand, and a health check:
+
+```bash
+curl -X POST http://127.0.0.1:4052/actions/reset/db-app
+curl http://127.0.0.1:4010/api/healthz
+```
 
 ## Containers and Kubernetes
 

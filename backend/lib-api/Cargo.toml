@@ -11,17 +11,14 @@ path = "src/lib.rs"
 
 [dependencies]
 lib-types = { workspace = true }
-aes = { workspace = true }
 argon2 = { workspace = true }
 axum = { workspace = true }
 axum-extra = { workspace = true }
 axum-macros = { workspace = true }
 bigdecimal = { workspace = true }
-cbc = { workspace = true }
 chrono = { workspace = true }
 lazy_static = { workspace = true }
 jsonwebtoken = { workspace = true }
-rand = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

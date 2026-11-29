@@ -18,8 +18,7 @@
           <div class="action-row">
             <button
               type="button"
-              class="action-btn flashcard-toggle"
-              :class="{ active: flashcard.enabled }"
+              class="action-btn"
               :aria-pressed="flashcard.enabled"
               @click="toggleFlashcard"
             >
@@ -34,8 +33,7 @@
               </button>
               <button
                 type="button"
-                class="action-btn pinyin-toggle"
-                :class="{ active: flashcard.showPinyin }"
+                class="action-btn"
                 :aria-pressed="flashcard.showPinyin"
                 @click="togglePinyin"
               >
@@ -184,30 +182,7 @@ provide(FlashcardKey, flashcard)
   gap: 10px;
 }
 .action-btn {
-  @mixin title-regular 13px;
-  color: $color2;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(50, 130, 184, 0.22);
-  border-radius: 999px;
-  padding: 8px 14px;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-.action-btn:hover {
-  background: #ffffff;
-  box-shadow: 0 6px 14px rgba(50, 130, 184, 0.16);
-}
-.flashcard-toggle.active,
-.pinyin-toggle.active {
-  color: #ffffff;
-  background: $color3;
-  border-color: $color3;
-}
-.flashcard-toggle.active:hover,
-.pinyin-toggle.active:hover {
-  background: $color2;
+  @mixin pill-button;
 }
 .hint {
   @mixin text 14px;

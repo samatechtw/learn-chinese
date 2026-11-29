@@ -22,7 +22,3 @@ const emit = defineEmits<{
   (e: 'restartLesson'): void
 }>()
 </script>
-
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>

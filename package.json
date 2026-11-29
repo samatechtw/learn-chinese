@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "Learn to read and type traditional Chinese mandarin.",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.12.0"
   },
   "type": "module",
+  "packageManager": "pnpm@10.33.4",
   "scripts": {
     "setup-all": "pnpm i",
     "format": "prettier -w \"{**/*,*}.{ts,js,json,vue}\"",
@@ -26,7 +27,7 @@
     "dev:api:run": "cd backend && cargo run -p learn-api",
     "prod:api:build": "cd backend && cargo build --release",
     "api-test": "./web/api-test/node_modules/.bin/vitest run -r ./web/api-test",
-    "prune": "tools/scripts/prune-all.sh"
+    "test:web": "pnpm --filter '@samatech/learn-chinese' test"
   },
   "repository": {
     "type": "git",
@@ -40,10 +41,13 @@
   "homepage": "https://github.com/samatechtw/learn-chinese#Readme.md",
   "author": "Sam Pullman",
   "devDependencies": {
-    "esno": "^4.8.0",
-    "oxlint": "^1.70.0",
-    "prettier": "^3.8.4",
-    "stylelint": "^17.13.0",
-    "stylelint-config-recommended-vue": "^1.6.1"
+    "oxlint": "^1.85.0",
+    "postcss-html": "^2.0.0",
+    "prettier": "^3.9.8",
+    "stylelint": "^17.15.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-recommended": "^18.0.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
+    "tsx": "^4.23.15"
   }
 }

@@ -44,7 +44,3 @@ const templateParts = computed(() => {
     .flatMap((part, i, arr) => (i < arr.length - 1 ? [part, '__BLANK__'] : [part]))
 })
 </script>
-
-<style lang="postcss" scoped>
-@import './unit-style.postcss';
-</style>

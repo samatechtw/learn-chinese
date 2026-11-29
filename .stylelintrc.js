@@ -1,3 +1,15 @@
+// postcss-mixins / postcss-basics at-rules, e.g. `@mixin title 24px;`
+const customAtRules = [
+  'function',
+  'if',
+  'else',
+  'return',
+  'each',
+  'include',
+  'mixin',
+  'define-mixin',
+]
+
 export default {
   root: true,
   extends: 'stylelint-config-recommended-vue',
@@ -7,18 +19,10 @@ export default {
     'at-rule-no-unknown': [
       true,
       {
-        ignoreAtRules: [
-          'function',
-          'if',
-          'else',
-          'return',
-          'each',
-          'include',
-          'mixin',
-          'define-mixin',
-        ],
+        ignoreAtRules: customAtRules,
       },
     ],
+    'at-rule-prelude-no-invalid': [true, { ignoreAtRules: customAtRules }],
     'declaration-empty-line-before': null,
     'rule-empty-line-before': null,
     'declaration-property-value-no-unknown': [

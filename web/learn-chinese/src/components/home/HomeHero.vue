@@ -10,7 +10,7 @@
           {{ ts('home.hero_text') }}
         </div>
         <div class="tools">
-          <ToolBubble v-for="tool in tools" :tool="tool" />
+          <ToolBubble v-for="tool in tools" :key="tool.title" :tool="tool" />
         </div>
         <UnitsSection />
       </div>

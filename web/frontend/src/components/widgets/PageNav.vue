@@ -30,11 +30,14 @@ defineProps<{
 .page-nav {
   @mixin title-regular 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  row-gap: 4px;
 }
 .nav-item {
   display: flex;
   align-items: center;
+  white-space: nowrap;
   span {
     margin: 0 4px;
   }

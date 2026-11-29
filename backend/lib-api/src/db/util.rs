@@ -6,11 +6,11 @@ use uuid::Uuid;
 
 use crate::error::api_error::ApiError;
 
-pub fn append_limit_offset<'a>(
-    mut query: QueryBuilder<'a, Postgres>,
+pub fn append_limit_offset(
+    mut query: QueryBuilder<Postgres>,
     from: i32,
     to: i32,
-) -> QueryBuilder<'a, Postgres> {
+) -> QueryBuilder<Postgres> {
     query.push(" LIMIT ");
     let limit = to - from + 1;
     query.push_bind(limit as i32);
@@ -26,11 +26,11 @@ pub fn append_like<
     'a,
     T: 'a + ToString + sqlx::Type<Postgres> + sqlx::Encode<'a, Postgres> + Send,
 >(
-    query: QueryBuilder<'a, Postgres>,
+    query: QueryBuilder<Postgres>,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, Postgres>, u32) {
+) -> (QueryBuilder<Postgres>, u32) {
     if let Some(arg_val) = arg {
         let (mut q, count) = append_op(query, DbOp::And, count);
         q.push(format!(" lower(\"{}\") LIKE ", arg_name));
@@ -73,11 +73,11 @@ pub fn quote(sql: &str) -> String {
 }
 
 /// Appends " <op>" if count is greater than 0
-pub fn append_op<'a, DB: Database>(
-    mut query: QueryBuilder<'a, DB>,
+pub fn append_op<DB: Database>(
+    mut query: QueryBuilder<DB>,
     op: DbOp,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     if count != 0 {
         query.push(format!(" {}", op));
     }
@@ -92,12 +92,12 @@ pub fn append_eq<
     DB: Database,
     T: 'a + ToString + sqlx::Type<DB> + sqlx::Encode<'a, DB> + Send,
 >(
-    query: QueryBuilder<'a, DB>,
+    query: QueryBuilder<DB>,
     op: DbOp,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     if let Some(arg_val) = arg {
         let (mut q, count) = append_op(query, op, count);
         q.push(format!(" \"{}\" = ", arg_name));
@@ -112,11 +112,11 @@ pub fn append_and_eq<
     DB: Database,
     T: 'a + ToString + sqlx::Type<DB> + sqlx::Encode<'a, DB> + Send,
 >(
-    query: QueryBuilder<'a, DB>,
+    query: QueryBuilder<DB>,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     append_eq(query, DbOp::And, arg_name, arg, count)
 }
 
@@ -125,19 +125,19 @@ pub fn append_or_eq<
     DB: Database,
     T: 'a + ToString + sqlx::Type<DB> + sqlx::Encode<'a, DB> + Send,
 >(
-    query: QueryBuilder<'a, DB>,
+    query: QueryBuilder<DB>,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     append_eq(query, DbOp::Or, arg_name, arg, count)
 }
 
-fn push_comma<'a, DB: sqlx::Database>(
-    mut query: QueryBuilder<'a, DB>,
+fn push_comma<DB: sqlx::Database>(
+    mut query: QueryBuilder<DB>,
     arg_name: &str,
     count: u32,
-) -> QueryBuilder<'a, DB> {
+) -> QueryBuilder<DB> {
     if count == 0 {
         query.push(format!(" {} = ", arg_name));
     } else {
@@ -149,11 +149,11 @@ fn push_comma<'a, DB: sqlx::Database>(
 // Appends a comma separated value to the query.
 // Option/None is accepted, which converts to NULL
 pub fn append_nullable_comma<'a, T: 'a + Encode<'a, DB> + Type<DB>, DB: sqlx::Database>(
-    mut query: QueryBuilder<'a, DB>,
+    mut query: QueryBuilder<DB>,
     arg_name: &str,
     arg: T,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     query = push_comma(query, arg_name, count);
     query.push_bind(arg);
     (query, count + 1)
@@ -161,33 +161,33 @@ pub fn append_nullable_comma<'a, T: 'a + Encode<'a, DB> + Type<DB>, DB: sqlx::Da
 
 // Appends a non-null comma separated value to the query.
 pub fn append_comma<'a, T: 'a + Encode<'a, DB> + Type<DB>, DB: sqlx::Database>(
-    query: QueryBuilder<'a, DB>,
+    query: QueryBuilder<DB>,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32) {
+) -> (QueryBuilder<DB>, u32) {
     if let Some(arg_val) = arg {
         return append_nullable_comma(query, arg_name, arg_val, count);
     }
     (query, count)
 }
 
-pub fn append_order_by<'a, DB: Database>(
-    mut query: QueryBuilder<'a, DB>,
+pub fn append_order_by<DB: Database>(
+    mut query: QueryBuilder<DB>,
     column: String,
     direction: String,
-) -> QueryBuilder<'a, DB> {
+) -> QueryBuilder<DB> {
     query.push(format!(" ORDER BY {}", column));
     query.push(format!(" {}", direction));
     query
 }
 
 pub fn append_array_contains<'a, DB, T>(
-    query: QueryBuilder<'a, DB>,
+    query: QueryBuilder<DB>,
     arg_name: &str,
     arg: Option<T>,
     count: u32,
-) -> (QueryBuilder<'a, DB>, u32)
+) -> (QueryBuilder<DB>, u32)
 where
     DB: Database,
     T: 'a + sqlx::Type<DB> + sqlx::Encode<'a, DB> + Send,
@@ -207,11 +207,11 @@ pub fn append_in<
     'a,
     T: 'a + Display + ToString + sqlx::Type<Postgres> + sqlx::Encode<'a, Postgres> + Send,
 >(
-    query: QueryBuilder<'a, Postgres>,
+    query: QueryBuilder<Postgres>,
     field: &str,
     compare: Option<Vec<T>>,
     count: u32,
-) -> (QueryBuilder<'a, Postgres>, u32) {
+) -> (QueryBuilder<Postgres>, u32) {
     if let Some(compare_val) = compare {
         let (mut q, count) = append_op(query, DbOp::And, count);
         q.push(format!(" \"{}\" IN (", field));

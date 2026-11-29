@@ -101,7 +101,7 @@ const router = createRouter({
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: import('./views/NotFoundPage.vue'),
+      component: () => import('./views/NotFoundPage.vue'),
     },
   ],
 })

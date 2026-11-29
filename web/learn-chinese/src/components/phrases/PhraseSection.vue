@@ -46,7 +46,7 @@ const emit = defineEmits<{
   padding: 10px 4px;
   background: none;
   border: none;
-  border-bottom: 1px solid rgba(50, 130, 184, 0.2);
+  border-bottom: 1px solid var(--accent-line);
   cursor: pointer;
   text-align: left;
   color: $color2;
@@ -57,12 +57,12 @@ const emit = defineEmits<{
   transition: color 0.15s ease;
 }
 .section-header:hover .section-title {
-  color: $color3;
+  color: var(--accent);
 }
 .chevron {
   width: 18px;
   height: 18px;
-  color: $color3;
+  color: var(--accent);
   flex-shrink: 0;
   transform: rotate(90deg);
   transition: transform 0.2s ease;
@@ -73,7 +73,7 @@ const emit = defineEmits<{
 .section-count {
   @mixin title-regular 13px;
   color: $text2;
-  background: rgba(50, 130, 184, 0.1);
+  background: var(--accent-soft);
   border-radius: 999px;
   padding: 2px 10px;
 }

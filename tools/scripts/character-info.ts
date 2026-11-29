@@ -1,5 +1,5 @@
-import { ICharacterInfo } from '@frontend/types'
-import { hsk1 } from '@frontend/util/characters'
+import { ICharacterInfo } from '@learn-chinese/types'
+import { hsk1 } from '@learn-chinese/util/characters'
 
 interface IGeneratedInfo {
   char: string

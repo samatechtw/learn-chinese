@@ -151,7 +151,7 @@
 <script lang="ts" setup>
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { Modal, Spinner } from '@frontend/components/widgets'
-import { IMoeDictEntry, IMoeDictHeteronym } from '@frontend/types/api'
+import { IMoeDictEntry, IMoeDictHeteronym } from '@frontend/types'
 
 const props = defineProps<{
   word?: string

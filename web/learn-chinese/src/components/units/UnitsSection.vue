@@ -7,16 +7,20 @@
       </p>
       <div class="units-grid">
         <router-link
-          v-for="unit in allUnits"
-          :key="unit.id"
-          :to="{ name: 'UnitLesson', params: { unitId: unit.id } }"
-          class="unit-card"
+          v-for="entry in entries"
+          :key="entry.key"
+          :to="entry.to"
+          class="unit-card accent-scope"
+          :style="{ '--accent': entry.color }"
         >
-          <div class="unit-card-icon">{{ unit.icon }}</div>
+          <div class="unit-card-icon">{{ entry.icon }}</div>
           <div class="unit-card-body">
-            <div class="unit-card-title">{{ unit.title }}</div>
-            <div class="unit-card-chinese">{{ unit.titleChinese }}</div>
-            <div class="unit-card-desc">{{ unit.description }}</div>
+            <div class="unit-card-title">{{ entry.title }}</div>
+            <div class="unit-card-chinese">
+              <span lang="zh-Hant">{{ entry.titleChinese }}</span>
+              <span v-if="entry.tag" class="card-tag inline">{{ entry.tag }}</span>
+            </div>
+            <div class="unit-card-desc">{{ entry.description }}</div>
           </div>
           <div class="unit-card-arrow">→</div>
         </router-link>
@@ -28,7 +32,7 @@
             <div class="unit-card-chinese">購物</div>
             <div class="unit-card-desc">Prices, bargaining, and shopping vocabulary.</div>
           </div>
-          <div class="coming-soon-tag">Coming soon</div>
+          <div class="card-tag">Coming soon</div>
         </div>
       </div>
     </div>
@@ -36,7 +40,42 @@
 </template>
 
 <script lang="ts" setup>
+import { RouteLocationRaw } from 'vue-router'
+import { allMenus } from '@learn-chinese/util/menus'
 import { allUnits } from '@learn-chinese/util/units'
+
+interface IUnitsEntry {
+  key: string
+  to: RouteLocationRaw
+  icon: string
+  color: string
+  title: string
+  titleChinese: string
+  description: string
+  tag?: string
+}
+
+const entries: IUnitsEntry[] = [
+  ...allUnits.map((unit) => ({
+    key: `unit-${unit.id}`,
+    to: { name: 'UnitLesson', params: { unitId: unit.id } },
+    icon: unit.icon,
+    color: unit.color,
+    title: unit.title,
+    titleChinese: unit.titleChinese,
+    description: unit.description,
+  })),
+  ...allMenus.map((menu) => ({
+    key: `menu-${menu.id}`,
+    to: { name: 'MenuModule', params: { menuId: menu.id } },
+    icon: menu.icon,
+    color: menu.color,
+    title: menu.title,
+    titleChinese: menu.titleChinese,
+    description: menu.description,
+    tag: 'Real menu',
+  })),
+]
 </script>
 
 <style lang="postcss" scoped>
@@ -72,24 +111,22 @@ import { allUnits } from '@learn-chinese/util/units'
 }
 
 .unit-card {
+  @mixin surface-card;
   display: flex;
   align-items: flex-start;
   gap: 16px;
   padding: 24px 20px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(50, 130, 184, 0.2);
   border-radius: 18px;
   text-decoration: none;
   color: $text1;
   transition: all 0.2s;
   position: relative;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 
   &:not(.disabled):hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 28px rgba(50, 130, 184, 0.2);
-    border-color: rgba(50, 130, 184, 0.4);
+    box-shadow: 0 10px 28px var(--accent-glow);
+    border-color: var(--accent-light);
     background: white;
   }
 
@@ -121,7 +158,7 @@ import { allUnits } from '@learn-chinese/util/units'
 
 .unit-card-chinese {
   @mixin title 15px;
-  color: $color2;
+  color: var(--accent-ink);
 }
 
 .unit-card-desc {
@@ -134,7 +171,7 @@ import { allUnits } from '@learn-chinese/util/units'
 
 .unit-card-arrow {
   @mixin title 20px;
-  color: $color3;
+  color: var(--accent);
   flex-shrink: 0;
   align-self: center;
   transition: transform 0.2s;
@@ -143,16 +180,22 @@ import { allUnits } from '@learn-chinese/util/units'
   }
 }
 
-.coming-soon-tag {
+.card-tag {
   position: absolute;
   top: 12px;
   right: 14px;
   @mixin title-regular 12px;
-  color: $color2;
-  background: rgba(50, 130, 184, 0.12);
-  border: 1px solid rgba(50, 130, 184, 0.2);
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
   border-radius: 999px;
   padding: 4px 10px;
+  &.inline {
+    position: static;
+    margin-left: 8px;
+    padding: 2px 8px;
+    vertical-align: 2px;
+  }
 }
 
 @media (max-width: 720px) {

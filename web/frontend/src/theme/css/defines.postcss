@@ -109,3 +109,87 @@ $content-width: 1140px;
   font-weight: 700;
   font-size: $size;
 }
+
+/*
+ * Accent theming. A page sets `--accent` (a unit's or menu's `color`) and the
+ * `accent-scope` class, which derives the tints below; `:root` defaults to $color3.
+ * Shared components use only these variables, so one color re-themes a page.
+ */
+@define-mixin accent-vars {
+  --accent-light: color-mix(in srgb, var(--accent) 82%, white);
+  --accent-ink: color-mix(in srgb, var(--accent) 82%, black);
+  --accent-deep: color-mix(in srgb, var(--accent) 66%, black);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 26%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 24%, transparent);
+  --accent-wash: color-mix(in srgb, var(--accent) 8%, white);
+}
+
+/* Solid accent button: start, submit, and answer options */
+@define-mixin accent-button {
+  color: white;
+  background: linear-gradient(135deg, var(--accent-light), var(--accent));
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 18px var(--accent-glow);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px var(--accent-glow);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+/* Small outlined pill: page actions and toggles. `.active` / aria-pressed fill it. */
+@define-mixin pill-button {
+  @mixin title-regular 13px;
+  color: var(--accent-deep);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+  &:hover {
+    background: white;
+    box-shadow: 0 6px 14px var(--accent-soft);
+  }
+  &.active,
+  &[aria-pressed='true'] {
+    color: white;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  &.active:hover,
+  &[aria-pressed='true']:hover {
+    background: var(--accent-ink);
+  }
+}
+
+/* White card on a tinted page: phrase cards, unit cards, lesson lists */
+@define-mixin surface-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 76, 117, 0.06);
+}
+
+/* Page background tinted with the accent */
+@define-mixin accent-page {
+  background: linear-gradient(135deg, var(--accent-wash) 0%, #fdfcfb 45%, #ffffff 100%);
+  color: $text1;
+  min-height: calc(100vh - $header-height);
+}

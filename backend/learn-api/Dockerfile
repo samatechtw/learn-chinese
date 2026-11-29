@@ -5,6 +5,9 @@ WORKDIR /
 ENV TINI_VERSION v0.19.0
 ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static /tini
 RUN chmod +x /tini
+# reqwest verifies TLS against the system trust store
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 
 ARG EXEC_ENV
 ENV EXEC_ENV=$EXEC_ENV
