@@ -3,7 +3,7 @@
 #
 #   * services      : BreezyVoice + learn-api (needed only for synthesis/warming)
 #   * cache by lang  : tts_cache rows vs R2 objects for each language present
-#   * phrases page   : how many Chinese phrases are cached (run warm-phrases.sh)
+#   * warm list      : how many phrases-page + menu clips are cached (run warm-phrases.sh)
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 ok() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
@@ -35,7 +35,7 @@ for language in "${LANGS[@]}"; do
   fi
 done
 
-echo "== Chinese phrases page =="
+echo "== Chinese warm list (phrases page + menu module) =="
 mapfile -t PHRASES < <("$REPO_ROOT/node_modules/.bin/tsx" "$TTS_DIR/dump-phrases.mjs" 2>/dev/null | jq -r '.[]')
 declare -A HAVE_ROW=()
 while IFS= read -r k; do [[ -n "$k" ]] && HAVE_ROW["$k"]=1; done < <(
@@ -47,7 +47,7 @@ for zh in "${PHRASES[@]}"; do
 done
 echo "  ${cached} / ${#PHRASES[@]} phrases cached"
 if [[ "$cached" == "${#PHRASES[@]}" ]]; then
-  ok "phrases page fully warm"
+  ok "warm list fully cached"
 else
   bad "missing phrases — run ./warm-phrases.sh"
 fi

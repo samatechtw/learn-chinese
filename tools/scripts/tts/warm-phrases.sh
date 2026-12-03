@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Warm the TTS cache for every phrase on the Chinese phrases page.
+# Warm the TTS cache for every phrase on the Chinese phrases page and every clip
+# the menu module plays.
 #
 # Unlike restore-cache.sh (which rebuilds rows for whatever audio already exists
 # in R2), this guarantees the *phrases page* is fully cached: it knows each
@@ -13,17 +14,22 @@
 #                                    (needs learn-api + a TTS provider running)
 #
 # Phrase rows inserted here carry the real text_content (restore-cache.sh leaves
-# it blank). The phrase list is read live from the phrases page via
-# dump-phrases.mjs, so the cache always tracks exactly what the UI shows.
+# it blank). The phrase list is read live from the phrases page and menu data via
+# dump-phrases.mjs, so the cache always tracks exactly what the UI plays.
 #
 # Usage:
 #   ./warm-phrases.sh                 # restore from R2, synthesize anything missing
 #   ./warm-phrases.sh --restore-only  # only re-insert rows for existing R2 objects (no provider needed)
 #   ./warm-phrases.sh --dry-run       # report what each phrase needs, change nothing
+#
+# BreezyVoice runs on the GPU, which on this dev machine (an APU) shares system RAM.
+# Synthesis stops early if available memory drops below WARM_MIN_AVAILABLE_GB
+# (default 12): restart BreezyVoice and re-run, and it picks up where it stopped.
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 RESTORE_ONLY=0
 DRY_RUN=0
+WARM_MIN_AVAILABLE_GB="${WARM_MIN_AVAILABLE_GB:-12}"
 for arg in "$@"; do
   case "$arg" in
     --restore-only) RESTORE_ONLY=1 ;;
@@ -70,6 +76,14 @@ for zh in "${PHRASES[@]}"; do
   if [[ "$RESTORE_ONLY" == 1 ]]; then
     echo "    MISSING (skipped, --restore-only): $zh"
     failed=$((failed+1)); continue
+  fi
+  if [[ "$DRY_RUN" == 0 && -r /proc/meminfo ]]; then
+    avail_gb=$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)
+    if (( avail_gb < WARM_MIN_AVAILABLE_GB )); then
+      echo "    STOPPING: only ${avail_gb} GB of memory available (< ${WARM_MIN_AVAILABLE_GB})." >&2
+      echo "    Restart BreezyVoice (./start-breezyvoice.sh) and re-run to continue." >&2
+      failed=$((failed+1)); break
+    fi
   fi
   echo "    synth:   $zh"
   if [[ "$DRY_RUN" == 0 ]]; then

@@ -1,28 +1,38 @@
-// Emit the canonical Chinese phrase list (one JSON array of `zh` strings) used
-// by the phrases page. This is the single source of truth consumed by the
-// warm/restore tooling, so the cache always tracks exactly what the UI shows.
+// Emit every Chinese text the app plays from a pre-warmed cache, as one JSON
+// array of strings: the phrases page, then the menu module (each term's audio
+// text plus the fragments spoken orders are built from). This is the single
+// source of truth consumed by the warm/restore tooling, so the cache always
+// tracks exactly what the UI plays.
 //
-// Run with the repo's tsx (it imports a .ts module):
+// Run with the repo's tsx (it imports .ts modules):
 //   ./node_modules/.bin/tsx tools/scripts/tts/dump-phrases.mjs
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '../../..')
-const phrasesPath = resolve(repoRoot, 'web/learn-chinese/src/util/phrases/phrases.ts')
+const learnChinese = resolve(repoRoot, 'web/learn-chinese/src')
 
-const mod = await import(phrasesPath)
-const sections = mod.phraseSections ?? []
+const { phraseSections = [] } = await import(
+  resolve(learnChinese, 'util/phrases/phrases.ts')
+)
+const { dumplingMenu } = await import(
+  resolve(learnChinese, 'util/menus/dumpling-menu.ts')
+)
+const { menuAudioTexts } = await import(resolve(learnChinese, 'util/menus/menu-audio.ts'))
+
+const texts = [
+  ...phraseSections.flatMap((section) => (section.phrases ?? []).map((p) => p.zh)),
+  ...menuAudioTexts(dumplingMenu),
+]
 
 const out = []
 const seen = new Set()
-for (const section of sections) {
-  for (const phrase of section.phrases ?? []) {
-    const zh = (phrase.zh ?? '').trim()
-    if (zh && !seen.has(zh)) {
-      seen.add(zh)
-      out.push(zh)
-    }
+for (const text of texts) {
+  const zh = (text ?? '').trim()
+  if (zh && !seen.has(zh)) {
+    seen.add(zh)
+    out.push(zh)
   }
 }
 

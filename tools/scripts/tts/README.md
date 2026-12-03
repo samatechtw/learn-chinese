@@ -27,12 +27,13 @@ truth and the `tts_cache` rows are fully rebuildable from it.
 | Script             | Job                                                                 | Needs                |
 |--------------------|---------------------------------------------------------------------|----------------------|
 | `restore-cache.sh` | Rebuild `tts_cache` rows from audio already in R2 — **all clips**    | Postgres + R2 only   |
-| `warm-phrases.sh`  | Make sure every Chinese **phrases-page** clip is cached (synth gaps) | learn-api + provider |
+| `warm-phrases.sh`  | Make sure every Chinese **phrases-page and menu-module** clip is cached (synth gaps) | learn-api + provider |
 
 `restore-cache.sh` is the general recovery path: a DB clear loses only the index
 rows, and this re-derives them from R2 for any clip in any language. It never
 synthesizes. `warm-phrases.sh` is the only piece that's phrase-specific — it
-knows the phrase *text* (from the phrases page), so it can synthesize anything
+knows the phrase *text* (from the phrases page and the menu data, via
+`dump-phrases.mjs`), so it can synthesize anything
 that has no audio yet.
 
 ## Setup (once)
