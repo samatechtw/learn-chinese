@@ -49,7 +49,10 @@ describe('Update User', () => {
 
   describe('when requestor is Admin', () => {
     test('return 200 when updating user with type Admin', async () => {
-      payload = { email: 'new@samatech.tw' }
+      payload = {
+        email: 'new@samatech.tw',
+        old_password: testConfig.get('adminPassword'),
+      }
 
       const response = await api
         .patch(`/api/users/${adminId}`)
@@ -79,7 +82,7 @@ describe('Update User', () => {
 
   describe('when requestor is User', () => {
     test('return 200 when updating user with type User', async () => {
-      payload = { email: 'new@samatech.tw' }
+      payload = { email: 'new@samatech.tw', old_password: testConfig.get('userPassword') }
 
       const response = await api
         .patch(`/api/users/${userId}`)
@@ -90,6 +93,14 @@ describe('Update User', () => {
 
       expect(body.email).toEqual(payload.email)
       expect(body.email_confirmed).toBe(false)
+    })
+
+    test('requires the current password to change credentials', async () => {
+      await api
+        .patch(`/api/users/${userId}`)
+        .set('Authorization', userAuth)
+        .send({ new_password: 'valid-new-password' })
+        .expect(400)
     })
 
     test('return 200 when updating name', async () => {
@@ -235,7 +246,7 @@ describe('Update User', () => {
 
   test('returns 400 code when new password is not valid', () => {
     payload = {
-      old_password: 'password1',
+      old_password: testConfig.get('userPassword'),
       new_password: '7788',
     }
 

@@ -49,7 +49,7 @@ against a stale binary is the most common way to get a confusing result here.
 |---|---|
 | Changed Rust source | `pnpm dev:build` |
 | Added a migration in `backend/db-app/migrations` | `pnpm dev:migrate` |
-| Changed backend env values / `config.env` | `pnpm dev:restart` |
+| Changed backend env values / `config.env` | Stop the supervisor and rerun `pnpm dev` |
 | Just want to know what's running | `pnpm dev:status` |
 | Type-check only, no restart wanted | `cd backend && cargo check` |
 
@@ -146,8 +146,8 @@ pnpm test:web        # learn-chinese unit tests (vitest)
 cd backend && cargo test
 ```
 
-`pnpm api-test` resets the database through api-test-helper, so it wipes
-whatever is in the dev database.
+`pnpm api-test` resets the database through api-test-helper, so it replaces
+the dev database’s users with test accounts.
 
 The frontend's only unit tests are `pnpm test:web` (menu data and question
 building), and no check type-checks it. Vite strips types
@@ -164,8 +164,7 @@ vue-tsc can't run on TypeScript 7, so run it with `typescript@5.9`.
 
 - Local dev config lives in `tools/scripts/dev.mjs` (`DEFAULTS`) and
   `tools/scripts/tts/config.env`; see `docs/ADD_ENV.md` before adding an env var.
-- There is no local Kubernetes or container dev path. CI builds the production
-  `backend/*/Dockerfile` images and deploys `tools/k8s/ci/`.
+- CI builds the `backend/*/Dockerfile` images and tests them with `tools/k8s/ci/`.
 - Audio comes from the TTS cache in R2, indexed in Postgres — see `docs/TTS.md`
   before touching anything TTS-related. "No audio" is almost always cache or
   credentials, not code.

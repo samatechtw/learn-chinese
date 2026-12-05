@@ -1,4 +1,4 @@
-import { testagent, TestAgent, userAuthHeader } from '../helpers'
+import { AppDbResetService, testagent, TestAgent, userAuthHeader } from '../helpers'
 import { testConfig } from '../test.config'
 import { describe, test, beforeAll, expect } from 'vitest'
 
@@ -7,7 +7,8 @@ describe('TTS endpoint', () => {
   let userAuth: string
   const userId = '2213d9fc-3693-47ed-a495-cd5e7fc6dd0e'
 
-  beforeAll(() => {
+  beforeAll(async () => {
+    await new AppDbResetService(testConfig.get('apiTestHelperUrl')).resetDb()
     api = testagent(testConfig.get('apiUrl'))
     userAuth = userAuthHeader(userId)
   })

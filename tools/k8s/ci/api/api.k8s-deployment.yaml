@@ -24,6 +24,10 @@ spec:
           ports:
             - containerPort: 4051
           envFrom:
+            - secretRef:
+                name: db-test-credentials
+            - secretRef:
+                name: api-test-secrets
             - configMapRef:
                 name: learn-api-config
             - configMapRef:

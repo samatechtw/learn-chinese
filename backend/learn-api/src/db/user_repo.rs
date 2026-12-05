@@ -28,7 +28,12 @@ pub trait UserRepoTrait {
     ) -> Result<UserCreateResult, DbError>;
     async fn delete_user(&self, id: Uuid) -> Result<(), DbError>;
     async fn get_user_by_id(&self, id: Uuid) -> Result<UserEntity, DbError>;
-    async fn update_user(&self, id: Uuid, params: UserUpdateParams) -> Result<UserEntity, DbError>;
+    async fn update_user(
+        &self,
+        id: Uuid,
+        current_password_hash: &str,
+        params: UserUpdateParams,
+    ) -> Result<UserEntity, DbError>;
     async fn find_user_by_email(&self, email: String) -> Result<UserEntity, DbError>;
     async fn list_users(&self, query: ListUsersQuery) -> Result<UserListResults, DbError>;
 }
@@ -44,23 +49,6 @@ const USER_COLUMNS: &str = formatcp!(
 );
 
 fn map_user_entity(row: PgRow) -> Result<UserEntity, sqlx::Error> {
-    Ok(UserEntity {
-        id: row.try_get("id")?,
-        name: row.try_get("name")?,
-        description: row.try_get("description")?,
-        link: row.try_get("link")?,
-        location: row.try_get("location")?,
-        email: row.try_get("email")?,
-        password_hash: row.try_get("password_hash")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
-        user_type: row.try_get_unchecked("user_type")?,
-        user_status: row.try_get_unchecked("user_status")?,
-        email_confirmed: row.try_get("email_confirmed")?,
-    })
-}
-
-fn map_user_entity_with_relations(row: PgRow) -> Result<UserEntity, sqlx::Error> {
     Ok(UserEntity {
         id: row.try_get("id")?,
         name: row.try_get("name")?,
@@ -149,7 +137,12 @@ impl UserRepoTrait for UserRepo {
         .map_err(map_sqlx_err)?)
     }
 
-    async fn update_user(&self, id: Uuid, params: UserUpdateParams) -> Result<UserEntity, DbError> {
+    async fn update_user(
+        &self,
+        id: Uuid,
+        current_password_hash: &str,
+        params: UserUpdateParams,
+    ) -> Result<UserEntity, DbError> {
         let query = QueryBuilder::new("UPDATE users SET");
         let update_count = 0;
 
@@ -202,6 +195,8 @@ impl UserRepoTrait for UserRepo {
 
         query.push(" WHERE id = ");
         query.push_bind(id);
+        query.push(" AND password_hash = ");
+        query.push_bind(current_password_hash);
         query.push(formatcp!(" RETURNING {}", USER_COLUMNS));
 
         Ok(query

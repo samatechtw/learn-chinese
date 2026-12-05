@@ -1,7 +1,4 @@
-use axum::{
-    extract::rejection::JsonRejection::{self, JsonDataError, JsonSyntaxError},
-    http::StatusCode,
-};
+use axum::extract::rejection::JsonRejection::{self, JsonDataError, JsonSyntaxError};
 use axum_macros::FromRequest;
 use lib_types::shared::api_error::ApiErrorCode;
 use regex::Regex;
@@ -26,6 +23,10 @@ fn field_from_error(err: &str) -> Option<String> {
 // Implement `From<JsonRejection> for ApiError`
 impl From<JsonRejection> for ApiError {
     fn from(rejection: JsonRejection) -> Self {
+        let status = match rejection.status() {
+            axum::http::StatusCode::PAYLOAD_TOO_LARGE => axum::http::StatusCode::PAYLOAD_TOO_LARGE,
+            _ => axum::http::StatusCode::BAD_REQUEST,
+        };
         let message = match rejection {
             JsonDataError(e) => {
                 let err_str = e.to_string();
@@ -58,7 +59,7 @@ impl From<JsonRejection> for ApiError {
             _ => rejection.body_text(),
         };
         Self {
-            status: StatusCode::BAD_REQUEST,
+            status,
             message,
             code: ApiErrorCode::InvalidFormData,
         }

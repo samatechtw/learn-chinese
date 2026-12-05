@@ -65,7 +65,7 @@ pub async fn wait_db(db_url: &str, db_name: &str) -> bool {
 pub async fn app_db_connect(db_url: &str, db_name: &str) -> Result<PgPool, DbError> {
     // Wait for database to start
     if !wait_db(db_url, db_name).await {
-        panic!("Database not found: {}", &db_url);
+        return Err(DbError::NoDb(db_name.to_string()));
     }
 
     Ok(PgPoolOptions::new()

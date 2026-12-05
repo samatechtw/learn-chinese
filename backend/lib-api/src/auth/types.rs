@@ -18,7 +18,21 @@ pub struct JwtClaims {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+pub struct ResetClaims {
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub sub: Uuid,
+    pub purpose: ResetPurpose,
+    pub exp: i64,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum ResetPurpose {
+    PasswordReset,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ConfirmClaims {
+    pub email: String,
     pub sub: String,
     pub exp: i64,
 }

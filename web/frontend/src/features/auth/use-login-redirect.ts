@@ -1,6 +1,12 @@
 import { store } from '@frontend/store'
 import { watch } from 'vue'
-import { LocationQuery, RouteLocation, useRoute, useRouter } from 'vue-router'
+import {
+  LocationQuery,
+  RouteLocation,
+  RouteLocationRaw,
+  useRoute,
+  useRouter,
+} from 'vue-router'
 
 export interface UseLoginRedirectOptions {
   defaultRedirect?: string
@@ -58,7 +64,14 @@ export const useLoginRedirect = (
   const currentRedirect = (): string | null => {
     // Precedence goes to `from` query param
     const from = route.query.from as string | undefined
-    return from ? atob(from) : store.auth.loginRedirect.value
+    if (typeof from === 'string') {
+      try {
+        return atob(from)
+      } catch {
+        return null
+      }
+    }
+    return store.auth.loginRedirect.value
   }
 
   // Return to the stored URL after authenticating
@@ -67,27 +80,24 @@ export const useLoginRedirect = (
 
     store.auth.setLoginRedirect(null)
     if (redirect) {
-      if (redirect.startsWith('/')) {
-        // A raw path redirect was used
-        const newRoute = router.resolve(redirect)
-        // Make sure we don't remain on the Login page
-        if (newRoute?.name === 'Login') {
-          return router.push({ name: defaultRedirect ?? 'Profile' })
-        } else {
-          return router.push({ path: redirect })
+      try {
+        const destination: RouteLocationRaw = redirect.startsWith('/')
+          ? { path: redirect }
+          : JSON.parse(redirect)
+        const resolved = router.resolve(destination)
+        const url = new URL(resolved.href, window.location.origin)
+        if (
+          url.origin === window.location.origin &&
+          resolved.matched.length &&
+          resolved.name !== 'Login'
+        ) {
+          return router.push(resolved.fullPath)
         }
-      } else {
-        try {
-          return router.push(JSON.parse(redirect))
-        } catch (e) {
-          console.log('Redirect error:', e)
-          // If something went wrong, go Home
-          return router.push({ name: defaultRedirect ?? 'Home' })
-        }
+      } catch {
+        // Invalid or outdated return route.
       }
-    } else {
-      return router.push({ name: defaultRedirect ?? 'Profile' })
     }
+    return router.push({ name: defaultRedirect })
   }
 
   // Check if auth redirect is required when route or auth status change

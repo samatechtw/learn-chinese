@@ -4,7 +4,7 @@
       <div v-if="error" class="error-message f-center">
         <div class="error f-center">
           <Info color="#f46a6a" class="error-icon" />
-          <span v-html="error" />
+          <span>{{ error }}</span>
         </div>
       </div>
     </transition>

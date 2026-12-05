@@ -1,5 +1,6 @@
-apiVersion: k3d.io/v1alpha4
+apiVersion: k3d.io/v1alpha5
 kind: Simple
+image: rancher/k3s:v1.37.3-k3s1
 servers: 1
 agents: 1
 volumes:
@@ -8,13 +9,10 @@ volumes:
       - server:0
       - agent:*
 ports:
-  - port: 4051:30000
+  - port: 127.0.0.1:4051:30000
     nodeFilters:
       - agent:0
-  - port: 4052:30001
-    nodeFilters:
-      - agent:0
-  - port: 8545:38545
+  - port: 127.0.0.1:4052:30001
     nodeFilters:
       - agent:0
 options:

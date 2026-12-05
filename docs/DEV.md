@@ -10,7 +10,7 @@ pnpm dev
 | Piece             | How it runs                          | Address                          |
 |-------------------|--------------------------------------|----------------------------------|
 | `postgres`        | docker container `learn-dev-postgres`| `127.0.0.1:5433`                 |
-| `db-app`          | runs once (migrate + seed), exits    | —                                |
+| `db-app`          | runs migrations, then exits          | —                                |
 | `learn-api`       | host process                         | `http://127.0.0.1:4010`          |
 | `api-test-helper` | host process                         | `http://127.0.0.1:4052`          |
 | static frontend   | host process                         | `http://127.0.0.1:3050`          |
@@ -43,7 +43,7 @@ not produce a binary.
 |--------------------|------------------------------------------------------------------|
 | `pnpm dev:build`   | compile, restart what changed, wait until it's serving            |
 | `pnpm dev:migrate` | run `db-app` migrations against the dev database, then restart    |
-| `pnpm dev:restart` | restart the apps without compiling (e.g. after an env change)     |
+| `pnpm dev:restart` | restart the apps using the current supervisor configuration     |
 | `pnpm dev:status`  | what's up, and whether a process is older than its binary         |
 
 Use `pnpm dev:migrate` after adding a migration under
@@ -63,13 +63,13 @@ Production builds use a separate directory, `web/frontend/dist`.
 ```bash
 pnpm dev --no-web        # backend only
 pnpm dev --no-api        # postgres + migrations only, e.g. to `cargo run` by hand
-pnpm dev --reset-db      # drop, recreate and reseed the app database first
+pnpm dev --reset-db      # drop and recreate the app database first
 pnpm dev --restore-tts   # rebuild the tts_cache index from R2 (see TTS.md)
 pnpm dev:stop            # stop and remove the postgres container (keeps its data)
 node tools/scripts/dev.mjs --clean   # ...and delete the data volume too
 ```
 
-The database **persists** across restarts. `db-app` wipes and reseeds when
+The database **persists** across restarts. `db-app` drops the database when
 `EXEC_ENV=dev`, so the runner gives it `EXEC_ENV=ci` unless you pass
 `--reset-db`.
 
@@ -77,17 +77,17 @@ The database **persists** across restarts. `db-app` wipes and reseeds when
 
 Three layers, later wins:
 
-1. `DEFAULTS` in `tools/scripts/dev.mjs` — the dev placeholder secrets and
-   ports. This is the source of truth for local dev values.
+1. `DEFAULTS` in `tools/scripts/dev.mjs` — local ports and service defaults.
 2. `tools/scripts/tts/config.env` — your box-local file (gitignored). Real R2
    credentials, `OPENAI_TTS_BASE_URL`, and any port you want to move. Copy it
    from `config.env.example`.
 3. The environment `pnpm dev` inherits — `APP_API_PORT=4020 pnpm dev` just works.
 
-The `backend/*/.env` files still exist and hold the same values, so a bare
-`cargo run -p learn-api` behaves the same as running under `pnpm dev`. dotenvy
-does not overwrite variables that are already set, so the runner's values win
-when both are present.
+The runner generates a Postgres password, signing keys, a reset key and fixture passwords once in
+`tools/scripts/tts/dev-secrets.env` (gitignored, mode 0600). Exported values and
+`config.env` override these defaults. For an existing Postgres volume, set `DB_PASSWORD` or `PGPASSWORD` to its current password.
+For bare backend runs, export the generated keys and the matching `DATABASE_URL` first.
+After changing backend settings, stop the supervisor and start `pnpm dev` again.
 
 ## Ports
 
@@ -108,18 +108,15 @@ pnpm api-test            # in another
 ```
 
 The tests reset the database through `api-test-helper`, so they will clear
-whatever is in the dev database. The same reset by hand, and a health check:
-
-```bash
-curl -X POST http://127.0.0.1:4052/actions/reset/db-app
-curl http://127.0.0.1:4010/api/healthz
-```
+the users in the dev database. The runner passes the reset key and fixture passwords to the
+suite. Ordinary migrations create no test accounts. Keep the helper, Postgres and Chrome
+debugger on private interfaces. Route public HTTPS only to the frontend and app API.
 
 ## Containers and Kubernetes
 
-There is no local container/cluster path any more — `pnpm dev` is the only dev
-setup. Images are built and deployed by CI: `.github/workflows/` builds the
-production `backend/*/Dockerfile` images and deploys `tools/k8s/ci/`.
+CI builds the `backend/*/Dockerfile` images and tests them using `tools/k8s/ci/`.
+Production deployments must inject database, signing, storage, mail and TTS credentials
+at runtime. Apply database migrations before starting the API.
 
 ## Troubleshooting
 

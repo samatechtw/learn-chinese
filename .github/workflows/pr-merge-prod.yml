@@ -19,13 +19,13 @@ jobs:
   pre_job:
     # needs: fast_forward_job
     name: Run Workflow?
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     outputs:
       should_skip: ${{ steps.skip_check.outputs.should_skip }}
     steps:
       - id: skip_check
         if: ${{ github.event_name != 'workflow_dispatch' }}
-        uses: fkirc/skip-duplicate-actions@master
+        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
         with:
           concurrent_skipping: 'never'
           skip_after_successful_duplicate: 'true'
@@ -39,28 +39,24 @@ jobs:
     name: Get repo metadata
     runs-on: ubuntu-latest
     outputs:
-      next_version: ${{ steps.meta.outputs.next_version }}
       sha8: ${{ steps.meta.outputs.sha8 }}
       repo_slug: ${{ steps.meta.outputs.repo_slug }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - id: meta
         uses: ./.github/actions/repo-metadata
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
 
   build-apps:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     name: Build Apps
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code into workspace directory
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - uses: ./.github/actions/env-setup
@@ -71,20 +67,17 @@ jobs:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     name: Build Backend
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    container: rust:1.100.1-trixie
     steps:
       - name: Checkout code into workspace directory
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - run: |
-          rustup set auto-self-update disable
-          rustup toolchain install 1.97.1 --profile minimal
-          rustup default 1.97.1
       - name: Build app in release mode
-        run: cd backend && cargo build --release
+        run: cd backend && cargo build --release --locked
       - name: Upload binaries
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-binaries
           path: |
@@ -97,35 +90,29 @@ jobs:
     needs: [pre_job, build-backend, repo-metadata]
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     name: DB API Production Image
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     env:
       APP_NAME: db-app
       BRANCH_NAME: prod
     steps:
       - name: Checkout code into workspace directory
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download binary
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: backend-binaries
-          path: ./backend/target/release/${{env.APP_NAME}}
+          path: ./backend/target/release/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
-      - name: Sanitize repo owner slug
-        uses: actions/github-script@v6
-        id: repo_slug
-        with:
-          result-encoding: string
-          script: return `ghcr.io/${context.repo.owner.toLowerCase()}/${context.repo.repo.toLowerCase()}`
       - name: Build and push prod docker image
         id: docker_build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{env.WORKSPACE_ROOT}}
           push: true
@@ -139,44 +126,31 @@ jobs:
     needs: [pre_job, build-backend, repo-metadata]
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     name: API Production Image
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     env:
       APP_NAME: learn-api
       BRANCH_NAME: prod
     steps:
       - name: Checkout code into workspace directory
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download binary
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: backend-binaries
-          path: ./backend/target/release/${{env.APP_NAME}}
+          path: ./backend/target/release/
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
-      - name: Sanitize repo owner slug
-        uses: actions/github-script@v6
-        id: repo_slug
-        with:
-          result-encoding: string
-          script: return `ghcr.io/${context.repo.owner.toLowerCase()}/${context.repo.repo.toLowerCase()}`
       - name: Build and push prod docker image
         id: docker_build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{env.WORKSPACE_ROOT}}
-          build-args: |
-            "S3_SECRET_ACCESS_KEY=${{ secrets.S3_SECRET_ACCESS_KEY_PROD }}"
-            "SENDGRID_API_KEY=${{ secrets.SENDGRID_API_KEY_PROD }}"
-            "APP_AUTH_SECRET=${{ secrets.APP_AUTH_SECRET_PROD }}"
-            "CONFIRM_SHARED_SECRET=${{ secrets.CONFIRM_SHARED_SECRET_PROD }}"
-            "LAST_COMMIT_SHA=${{needs.repo-metadata.outputs.sha8}}"
-            "RELEASE_VERSION=${{needs.repo-metadata.outputs.next_version}}"
           push: true
           file: ${{env.WORKSPACE_ROOT}}/backend/${{env.APP_NAME}}/Dockerfile
           target: prod

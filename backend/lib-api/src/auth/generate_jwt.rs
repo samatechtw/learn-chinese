@@ -1,5 +1,3 @@
-use std::str::FromStr;
-
 use chrono::{Duration, Utc};
 use jsonwebtoken::{EncodingKey, Header};
 use lib_types::shared::user::UserType;
@@ -8,15 +6,6 @@ use uuid::Uuid;
 use crate::error::api_error::ApiError;
 
 use super::types::{ConfirmClaims, JwtClaims, UserToken};
-
-pub fn generate_admin_jwt(private_key: &str) -> Result<UserToken, ApiError> {
-    generate_jwt(
-        Uuid::from_str("083fb9af-a2fd-41b8-bfa2-4747cc87b604").unwrap(),
-        UserType::Admin,
-        52034400,
-        private_key,
-    )
-}
 
 pub fn generate_jwt(
     user_id: Uuid,
@@ -53,13 +42,15 @@ pub fn generate_jwt(
 
 pub fn generate_confirm_token(
     user_id: Uuid,
+    email: &str,
     // TTL in minutes
     ttl: i64,
     secret: String,
 ) -> Result<String, ApiError> {
-    let key = &EncodingKey::from_secret(secret.as_ref());
+    let key = &EncodingKey::from_base64_secret(&secret).map_err(|_| ApiError::internal_error())?;
 
     let claims = ConfirmClaims {
+        email: email.to_owned(),
         sub: user_id.to_string(),
         exp: (Utc::now() + Duration::minutes(ttl)).timestamp(),
     };

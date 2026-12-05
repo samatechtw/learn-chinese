@@ -14,6 +14,9 @@ pub async fn list_users(
     State(context): State<ApiContext>,
     Query(query): Query<ListUsersQuery>,
 ) -> Result<Json<ListUsersResponse>, ApiError> {
+    if query.from < 1 || query.to < query.from || query.to - query.from >= 100 {
+        return Err(ApiError::bad_request().message("Choose a range of 1 to 100 users"));
+    }
     let users =
         context.repo.user.list_users(query).await.map_err(|e| {
             ApiError::internal_error().message(format!("Failed to list users: {}", e))

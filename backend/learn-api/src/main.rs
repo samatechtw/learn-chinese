@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::http::{header, HeaderValue, Method};
 use axum::Router;
+use base64::{engine::general_purpose::STANDARD, Engine};
 use clap::Parser;
 use learn_api::api_context::ApiContext;
 use learn_api::app::app_router::app_router;
@@ -26,6 +27,21 @@ async fn main() {
     const CRATE_NAME: &str = env!("CARGO_CRATE_NAME");
 
     let config = Config::parse();
+    let retired_keys = [
+        "hj+7Dvc5QxP6nLCO814q1FuLDpMgg7sAe79cieSMIqs=",
+        "9V+nTEFjyHimQBAHqseuB3+VKnvJ/YRZnHOVo8ytAHU=",
+    ];
+    for key in [&config.app_auth_secret, &config.confirm_shared_secret] {
+        assert!(
+            STANDARD.decode(key).is_ok_and(|bytes| bytes.len() >= 32)
+                && !retired_keys.contains(&key.as_str()),
+            "Configure fresh signing keys with at least 32 random bytes encoded as base64"
+        );
+    }
+    assert!(
+        config.app_auth_secret != config.confirm_shared_secret,
+        "Session and confirmation signing keys must differ"
+    );
     let host = config.api_host.clone();
     let port = config.api_port.clone();
 

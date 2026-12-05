@@ -15,9 +15,11 @@ spec:
     spec:
       containers:
         - name: postgresql
-          image: postgres:15
+          image: postgres:19.0-trixie
           imagePullPolicy: 'IfNotPresent'
           envFrom:
+            - secretRef:
+                name: db-test-credentials
             - configMapRef:
                 name: db-config
           ports:
@@ -25,7 +27,7 @@ spec:
               name: postgresql
           volumeMounts:
             - name: postgres-volume-mount
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql
       volumes:
         - name: postgres-data
           emptyDir: {}

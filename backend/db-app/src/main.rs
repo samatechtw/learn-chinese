@@ -1,6 +1,6 @@
 use std::{env, time::Duration};
 
-use db_app::{db_setup::db_setup, seeds::seed_all};
+use db_app::db_setup::db_setup;
 use lib_api::db::db_error::DbError;
 use sqlx::postgres::PgPoolOptions;
 use tokio::time::sleep;
@@ -16,28 +16,18 @@ async fn main() -> Result<(), DbError> {
     let db_name = env::var("DB_NAME").expect("Missing env DB_NAME");
     let exec_env = env::var("EXEC_ENV").expect("Missing env EXEC_ENV");
 
-    let exists = db_setup(&exec_env, &db_url, &db_name).await.unwrap();
+    db_setup(&exec_env, &db_url, &db_name).await?;
 
-    let db_result = PgPoolOptions::new()
+    let db = PgPoolOptions::new()
         .max_connections(10)
         .acquire_timeout(Duration::from_secs(30))
         .connect(&format!("{}{}", db_url, db_name))
-        .await;
-
-    if let Ok(db) = db_result {
-        println!("[INFO] Migrate database...");
-        sqlx::migrate!().run(&db).await.unwrap();
-
-        // Seed database if the database was created above
-        if exists {
-            println!("[INFO] Skipped seeding database")
-        } else {
-            seed_all(&db).await.unwrap();
-            println!("[INFO] Seeded app database");
-        }
-    } else {
-        println!("[db-app] Failed to connect to database!");
-    }
+        .await?;
+    println!("[INFO] Migrate database...");
+    sqlx::migrate!()
+        .run(&db)
+        .await
+        .map_err(|e| DbError::Migrate(e.to_string()))?;
     // Sleep forever to avoid container restart
     loop {
         println!("[INFO] Sleeping for a few years");

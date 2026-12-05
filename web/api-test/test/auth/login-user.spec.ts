@@ -1,7 +1,7 @@
 import { ILoginUserApiRequest, ILoginUserApiResponse } from '@frontend/types'
 import { commonRegex } from '@frontend/util/format'
 import { omit } from '@frontend/util/misc'
-import { AppDbResetService, testagent, TestAgent } from '../helpers'
+import { AppDbResetService, testagent, TestAgent, userAuthHeader } from '../helpers'
 import { testConfig } from '../test.config'
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 
@@ -20,15 +20,14 @@ describe('Login User', () => {
 
   beforeEach(async () => {
     await dbResetService.resetDb()
-    payload = { email: 'user1@samatech.tw', password: 'password1' }
+    payload = { email: 'user1@samatech.tw', password: testConfig.get('userPassword') }
   })
 
   describe('when requestor is admin', async () => {
     test('logs in user with password', async () => {
-      payload = { email: 'admin1@samatech.tw', password: 'admin.password1' }
+      payload = { email: 'admin1@samatech.tw', password: testConfig.get('adminPassword') }
       const response = await api.post(testEndpoint).send(payload).expect(201)
       const body: ILoginUserApiResponse = response.body
-      console.log('AUTH', body)
 
       expect(body.auth_token).toMatch(new RegExp(commonRegex.authToken))
     })
@@ -44,6 +43,14 @@ describe('Login User', () => {
   })
 
   describe('when request is not valid', () => {
+    test('rejects requests by a blocked user with a previously issued token', async () => {
+      const blocked = '749a72a8-14cd-4893-98eb-45bed891463d'
+      await api
+        .get('/api/users/' + blocked)
+        .set('Authorization', userAuthHeader(blocked))
+        .expect(401)
+    })
+
     test('when user does not exist', () => {
       payload.email = 'missing@email.com'
 

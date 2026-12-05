@@ -4,7 +4,6 @@ use crate::{
     util::auth::{auth_admin, auth_admin_user, auth_admin_user_anonymous},
 };
 use axum::{
-    handler::Handler,
     http::StatusCode,
     middleware::from_fn_with_state,
     response::IntoResponse,
@@ -43,8 +42,7 @@ pub fn api_router(context: &ApiContext) -> Router<ApiContext> {
         )
         .route(
             "/auth/logins/passwords",
-            patch(auth::update_password::update_password)
-                .route_layer(from_fn_with_state(context.clone(), auth_admin_user)),
+            patch(auth::update_password::update_password),
         )
         .route(
             "/auth/confirm-email",
@@ -62,6 +60,7 @@ pub fn api_router(context: &ApiContext) -> Router<ApiContext> {
                 auth_admin_user_anonymous,
             )),
         )
+        .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
         .route("/{*path}", get(handler_404)) // Handle unknown routes under /api
 }
 

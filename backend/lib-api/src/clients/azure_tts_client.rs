@@ -21,7 +21,11 @@ impl AzureTtsClient {
             warn!("Azure TTS client in dev mode");
         }
         Self {
-            client: Client::new(),
+            client: Client::builder()
+                .timeout(std::time::Duration::from_secs(60))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .expect("TTS client configuration"),
             subscription_key,
             region,
         }
@@ -108,7 +112,10 @@ impl AzureTtsClient {
         </prosody>
     </voice>
 </speak>"#,
-            locale, voice, rate, escaped_text
+            locale,
+            html_escape(voice),
+            html_escape(&rate),
+            escaped_text
         )
     }
 }

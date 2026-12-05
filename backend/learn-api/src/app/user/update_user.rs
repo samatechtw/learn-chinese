@@ -63,9 +63,17 @@ pub async fn update_user(
         }
     }
     // Verify old password matches current password
+    if request_user.user_id == Some(user_id)
+        && (dto.new_password.is_some() || has_new_email)
+        && dto.old_password.is_none()
+    {
+        return Err(ApiError::bad_request()
+            .code(ApiErrorCode::InvalidOldPassword)
+            .message("Current password required"));
+    }
     let old_password = dto.old_password.clone();
     if let Some(pwd) = old_password {
-        let password_match = match verify(pwd, &user_to_be_updated.password_hash) {
+        let password_match = match verify(pwd, &user_to_be_updated.password_hash).await {
             Ok(matched) => matched,
             Err(_) => {
                 return Err(ApiError::internal_error().message("Password verification failed"))
@@ -83,7 +91,11 @@ pub async fn update_user(
     let user_result = context
         .repo
         .user
-        .update_user(user_id, to_api_params(dto, has_new_email))
+        .update_user(
+            user_id,
+            &user_to_be_updated.password_hash,
+            to_api_params(dto, has_new_email),
+        )
         .await
         .map_err(|e| ApiError::internal_error().message(format!("Failed to update user: {}", e)))?;
 

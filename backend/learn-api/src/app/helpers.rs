@@ -93,3 +93,32 @@ pub fn str_opt_to_bigdecimal(
     }
     Ok(None)
 }
+
+/// Limit expensive public requests over a rolling minute, per API process.
+pub struct MinuteLimit<const MAX: usize> {
+    recent: std::sync::Mutex<std::collections::VecDeque<std::time::Instant>>,
+}
+
+impl<const MAX: usize> MinuteLimit<MAX> {
+    pub const fn new() -> Self {
+        Self {
+            recent: std::sync::Mutex::new(std::collections::VecDeque::new()),
+        }
+    }
+
+    pub fn check(&self) -> Result<(), ApiError> {
+        let mut recent = self.recent.lock().unwrap();
+        let now = std::time::Instant::now();
+        while recent
+            .front()
+            .is_some_and(|at| now.duration_since(*at).as_secs() >= 60)
+        {
+            recent.pop_front();
+        }
+        if recent.len() >= MAX {
+            return Err(ApiError::too_many_requests());
+        }
+        recent.push_back(now);
+        Ok(())
+    }
+}

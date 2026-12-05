@@ -6,5 +6,4 @@ metadata:
     tier: backend
 data:
   EXEC_ENV: ci
-  DATABASE_URL: postgres://postgres:password@postgresql:5432/
   DB_NAME: db_app

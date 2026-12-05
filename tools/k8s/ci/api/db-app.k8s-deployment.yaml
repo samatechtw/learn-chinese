@@ -22,5 +22,7 @@ spec:
           image: db-app.prod
           imagePullPolicy: Never
           envFrom:
+            - secretRef:
+                name: db-test-credentials
             - configMapRef:
                 name: db-app-config

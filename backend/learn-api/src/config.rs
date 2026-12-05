@@ -18,7 +18,7 @@ pub struct Config {
     pub exec_env: ExecEnv,
 
     /// The postgres connection URL without database name
-    #[clap(long, env = "DATABASE_URL", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "DATABASE_URL", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub database_url: String,
 
     /// The app database name
@@ -41,15 +41,15 @@ pub struct Config {
     pub app_web_url: String,
 
     /// Secret used for generating auth tokens
-    #[clap(long, env = "APP_AUTH_SECRET", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "APP_AUTH_SECRET", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub app_auth_secret: String,
 
     /// Shared secret for confirmation tokens
-    #[clap(long, env = "CONFIRM_SHARED_SECRET", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "CONFIRM_SHARED_SECRET", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub confirm_shared_secret: String,
 
     /// API key for sending email via SendGrid
-    #[clap(long, env = "SENDGRID_API_KEY", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "SENDGRID_API_KEY", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub sendgrid_api_key: String,
 
     /// S3 endpoint
@@ -61,11 +61,11 @@ pub struct Config {
     pub s3_access_key_id: String,
 
     /// S3 secret key
-    #[clap(long, env = "S3_SECRET_ACCESS_KEY", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "S3_SECRET_ACCESS_KEY", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub s3_secret_access_key: String,
 
     /// Azure TTS subscription key
-    #[clap(long, env = "AZURE_TTS_SUBSCRIPTION_KEY", value_parser = NonEmptyStringValueParser::new())]
+    #[clap(long, env = "AZURE_TTS_SUBSCRIPTION_KEY", hide_env_values = true, value_parser = NonEmptyStringValueParser::new())]
     pub azure_tts_subscription_key: String,
 
     /// Azure TTS region
@@ -93,7 +93,7 @@ pub struct Config {
     pub openai_tts_base_url: Option<String>,
 
     /// Optional bearer token for the OpenAI-compatible TTS server
-    #[clap(long, env = "OPENAI_TTS_API_KEY")]
+    #[clap(long, env = "OPENAI_TTS_API_KEY", hide_env_values = true)]
     pub openai_tts_api_key: Option<String>,
 
     /// Default model for the OpenAI-compatible Chinese TTS server

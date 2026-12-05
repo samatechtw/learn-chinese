@@ -30,7 +30,7 @@ export const plainResponseInterceptors = [
       data = {}
     }
 
-    if (status === 400 || status === 404) {
+    if (!res.ok) {
       throw data
     }
     const apiRes = res as ApiResponse

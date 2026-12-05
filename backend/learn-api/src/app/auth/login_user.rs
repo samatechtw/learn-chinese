@@ -36,6 +36,8 @@ pub async fn login_user(
     StJson(dto): StJson<LoginDto>,
 ) -> Result<(StatusCode, Json<LoginResponse>), ApiError> {
     check_bad_form(dto.validate())?;
+    static LIMIT: crate::app::helpers::MinuteLimit<120> = crate::app::helpers::MinuteLimit::new();
+    LIMIT.check()?;
 
     // Check if user exists and password is valid
     let user = context
@@ -48,8 +50,23 @@ pub async fn login_user(
             _ => ApiError::internal_error().message(format!("Internal Error: {}", e)),
         })?;
 
-    // Return error if login failed
-    let verified = verify(dto.password, &user.password_hash).map_err(|_| login_error())?;
+    // Reject credentials shipped with earlier seed data, including existing databases.
+    let old_fixture_password = match user.id.as_u128() {
+        0x083fb9afa2fd41b8bfa24747cc87b604 => "admin.password1",
+        0x2213d9fc369347eda495cd5e7fc6dd0e => "password1",
+        0x749a72a814cd489398eb45bed891463d => "password2",
+        0x028ba9f2f360423b83b644863b69e211 => "password3",
+        _ => "",
+    };
+    if user.user_status != lib_types::shared::user::UserStatus::Active
+        || dto.password == old_fixture_password
+    {
+        return Err(login_error());
+    }
+
+    let verified = verify(dto.password, &user.password_hash)
+        .await
+        .map_err(|_| login_error())?;
     if !verified {
         return Err(login_error());
     }
@@ -58,7 +75,7 @@ pub async fn login_user(
     let jwt = generate_jwt(
         user.id,
         user.user_type,
-        14400,
+        1440,
         &context.config.app_auth_secret,
     )?;
 

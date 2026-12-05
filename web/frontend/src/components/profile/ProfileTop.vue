@@ -21,7 +21,9 @@
         {{ description }}
       </div>
       <div class="profile-link">
-        <a :href="link" target="_blank">{{ link }}</a>
+        <a v-if="link" :href="link" target="_blank" rel="noopener noreferrer">{{
+          link
+        }}</a>
       </div>
       <div v-if="location" class="profile-location profile-count count">
         <Location class="location-icon count-icon" />
@@ -60,7 +62,10 @@ const description = computed(() => {
 })
 
 const link = computed(() => {
-  return store.user.link.value
+  const value = store.user.link.value
+  if (!value || !URL.canParse(value)) return ''
+  const url = new URL(value)
+  return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
 })
 
 const joined = computed(() => {

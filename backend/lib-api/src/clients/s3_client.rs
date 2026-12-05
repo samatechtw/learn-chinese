@@ -77,7 +77,8 @@ impl S3Client {
             }
             Err(err) => Err(ApiError::internal_error().message(format!(
                 "Failed to send DELETE request: {}, {}",
-                object_key, err
+                object_key,
+                err.without_url()
             ))),
         }
     }
@@ -108,8 +109,9 @@ impl S3Client {
 
         match reqwest::Client::new().head(url).send().await {
             Ok(res) => Ok(res.status().is_success()),
-            Err(err) => Err(ApiError::internal_error()
-                .message("Failed to send HEAD request".to_string() + &err.to_string())),
+            Err(err) => Err(ApiError::internal_error().message(
+                "Failed to send HEAD request".to_string() + &err.without_url().to_string(),
+            )),
         }
     }
 
@@ -142,13 +144,15 @@ impl S3Client {
 
         let response = reqwest::Client::new()
             .put(presigned_url)
+            .timeout(Duration::from_secs(60))
             .header("Content-Type", content_type)
             .header("Content-Length", size.to_string())
             .body(data)
             .send()
             .await
             .map_err(|e| {
-                ApiError::internal_error().message(format!("Failed to upload to S3: {}", e))
+                ApiError::internal_error()
+                    .message(format!("Failed to upload to S3: {}", e.without_url()))
             })?;
 
         if !response.status().is_success() {

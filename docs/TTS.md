@@ -8,6 +8,9 @@ table. On a cache hit the API returns a presigned R2 URL; on a miss it
 synthesizes (Chinese via **BreezyVoice**, with Azure fallback; other languages
 via the configured provider), uploads, inserts the row, and returns the audio.
 
+Public requests accept up to 500 characters. Each API process allows four concurrent cache misses
+and 30 misses per rolling minute. Cached clips still play when synthesis capacity is full.
+
 The backend looks up audio purely by `cache_key`, and that key is the object's
 name — so **R2 is the durable source of truth and the `tts_cache` rows are
 rebuildable from it.** Clearing the DB loses only the index rows; the audio

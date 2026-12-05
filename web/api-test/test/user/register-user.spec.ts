@@ -18,6 +18,13 @@ describe('Register User', () => {
     dbResetService = new AppDbResetService(testHelperApiUrl)
   })
 
+  test('keeps test data intact when reset credentials are missing', async () => {
+    const response = await fetch(testHelperApiUrl + '/actions/reset/db-app', {
+      method: 'POST',
+    })
+    expect(response.status).toBe(401)
+  })
+
   beforeEach(async () => {
     await dbResetService.resetDb()
     payload = {

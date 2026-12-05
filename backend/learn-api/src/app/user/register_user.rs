@@ -24,6 +24,8 @@ pub async fn register_user(
 ) -> Result<(StatusCode, Json<RegisterUserResponse>), ApiError> {
     let email = dto.email.clone();
     check_bad_form(dto.validate())?;
+    static LIMIT: crate::app::helpers::MinuteLimit<30> = crate::app::helpers::MinuteLimit::new();
+    LIMIT.check()?;
 
     // Start an sqlx transaction
     let mut tx = context.repo.start_transaction().await?;

@@ -26,9 +26,21 @@ export const generateAuthToken = (
   return token
 }
 
+export const resetAuthHeader = (sub: string, updatedAt: string) => {
+  const secret = Buffer.from(testConfig.get('appAuthSecret'), 'base64')
+  return (
+    'Bearer ' +
+    jwt.sign({ sub, purpose: 'PasswordReset', updated_at: updatedAt }, secret, {
+      expiresIn: '30m',
+    })
+  )
+}
+
 export const generateConfirmToken = (userId: string, exp?: string): string => {
   const confirmSecret = Buffer.from(testConfig.get('confirmSharedSecret'), 'base64')
-  return jwt.sign({ sub: userId }, confirmSecret, { expiresIn: exp ?? '1d' })
+  return jwt.sign({ sub: userId, email: 'user3@samatech.tw' }, confirmSecret, {
+    expiresIn: exp ?? '1d',
+  })
 }
 
 export const expiredAdminToken =

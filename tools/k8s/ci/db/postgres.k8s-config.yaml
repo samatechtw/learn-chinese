@@ -6,4 +6,3 @@ metadata:
     tier: backend
 data:
   POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: password

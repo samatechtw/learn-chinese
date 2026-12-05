@@ -6,7 +6,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "type": "module",
-  "packageManager": "pnpm@10.33.4",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "setup-all": "pnpm i",
     "format": "prettier -w \"{**/*,*}.{ts,js,json,vue}\"",
@@ -27,7 +27,7 @@
     "prod:api:build-aarch": "cd backend && CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-unknown-linux-gnu-gcc cargo build --release --target aarch64-unknown-linux-gnu",
     "dev:api:run": "cd backend && cargo run -p learn-api",
     "prod:api:build": "cd backend && cargo build --release",
-    "api-test": "./web/api-test/node_modules/.bin/vitest run -r ./web/api-test",
+    "api-test": "node tools/scripts/dev.mjs --api-test",
     "test:web": "pnpm --filter '@samatech/learn-chinese' test"
   },
   "repository": {

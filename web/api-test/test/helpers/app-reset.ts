@@ -1,3 +1,4 @@
+import { testConfig } from '../test.config'
 import { ApiResponse } from '@frontend/types'
 import { FetchRequestConfig } from '@samatech/fetch-api'
 import { BasicFetchApi } from './util-fetch-api'
@@ -22,11 +23,8 @@ export const apiRequest = async <T>(
   const api = new BasicFetchApi({ baseUrl, timeout })
   try {
     return await api.request<T>({ ...rest, timeout })
-  } catch (e) {
-    const err = JSON.stringify(e)
-    throw new Error(
-      `API request failed, options=${JSON.stringify(options)}, error=${err}`,
-    )
+  } catch {
+    throw new Error(`API request failed for ${options.method} ${options.url}`)
   }
 }
 
@@ -45,6 +43,7 @@ export class DbResetService {
       baseUrl: this.resetBaseUrl,
       url: this.resetUrl,
       timeout: 10000,
+      headers: { 'x-reset-key': testConfig.get('resetKey') },
     })
   }
 }

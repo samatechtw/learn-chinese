@@ -32,16 +32,19 @@ export const testConfig = convict({
     env: 'JOBS_API_KEY',
     default: 'bdcf210b-3e68-4600-b915-9c6f7e1685b9',
   },
+  resetKey: { format: String, default: '', env: 'API_TEST_RESET_KEY' },
+  adminPassword: { format: String, default: '', env: 'API_TEST_ADMIN_PASSWORD' },
+  userPassword: { format: String, default: '', env: 'API_TEST_USER_PASSWORD' },
   confirmSharedSecret: {
     doc: 'Shared secret for user confirm tokens',
     format: String,
-    default: '9V+nTEFjyHimQBAHqseuB3+VKnvJ/YRZnHOVo8ytAHU=',
+    default: '',
     env: 'CONFIRM_SHARED_SECRET',
   },
   appAuthSecret: {
     doc: 'Shared secret for app authorization',
     format: String,
-    default: 'hj+7Dvc5QxP6nLCO814q1FuLDpMgg7sAe79cieSMIqs=',
+    default: '',
     env: 'APP_AUTH_SECRET',
   },
   authExpiresIn: {

@@ -18,22 +18,22 @@ static USER1_PASSWORD_HASH: OnceCell<String> = OnceCell::const_new();
 static USER2_PASSWORD_HASH: OnceCell<String> = OnceCell::const_new();
 static USER3_PASSWORD_HASH: OnceCell<String> = OnceCell::const_new();
 
-pub async fn seed(db: &PgPool) -> Result<(), DbError> {
+pub async fn seed(db: &PgPool, admin_password: &str, user_password: &str) -> Result<(), DbError> {
     let table = "users";
     let admin_password_hash = ADMIN_PASSWORD_HASH
-        .get_or_init(|| async { hash("admin.password1".into()).await.unwrap() })
+        .get_or_init(|| async { hash(admin_password.into()).await.unwrap() })
         .await
         .clone();
     let user1_password_hash = USER1_PASSWORD_HASH
-        .get_or_init(|| async { hash("password1".into()).await.unwrap() })
+        .get_or_init(|| async { hash(user_password.into()).await.unwrap() })
         .await
         .clone();
     let user2_password_hash = USER2_PASSWORD_HASH
-        .get_or_init(|| async { hash("password2".into()).await.unwrap() })
+        .get_or_init(|| async { hash(Uuid::new_v4().to_string()).await.unwrap() })
         .await
         .clone();
     let user3_password_hash = USER3_PASSWORD_HASH
-        .get_or_init(|| async { hash("password3".into()).await.unwrap() })
+        .get_or_init(|| async { hash(Uuid::new_v4().to_string()).await.unwrap() })
         .await
         .clone();
 

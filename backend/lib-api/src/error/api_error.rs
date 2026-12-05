@@ -65,6 +65,13 @@ impl ApiError {
         }
     }
 
+    pub fn too_many_requests() -> ApiError {
+        Self {
+            status: StatusCode::TOO_MANY_REQUESTS,
+            ..Self::bad_request().message("Too many requests. Try again later.")
+        }
+    }
+
     pub fn unauthorized() -> ApiError {
         Self {
             code: ApiErrorCode::Unauthorized,
@@ -98,7 +105,11 @@ impl ApiError {
 
         let error_response = ErrorResponse {
             code: self.code.to_string(),
-            message: self.message.clone(),
+            message: if status_code.is_server_error() {
+                "Internal Server Error".into()
+            } else {
+                self.message.clone()
+            },
             status: status_code.into(),
         };
 

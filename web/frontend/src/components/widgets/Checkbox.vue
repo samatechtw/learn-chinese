@@ -8,7 +8,7 @@
       :disabled="disabled"
     />
     <span class="checkmark" :class="internalCheckedClass" />
-    <span v-if="item.label" class="checkbox-text" v-html="item.label" />
+    <span v-if="item.label" class="checkbox-text">{{ item.label }}</span>
   </div>
 </template>
 

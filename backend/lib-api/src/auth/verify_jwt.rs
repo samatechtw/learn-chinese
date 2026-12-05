@@ -32,7 +32,7 @@ pub fn verify_jwt(secret: &str, token: &str) -> Result<UserToken, ApiError> {
     })
 }
 
-pub fn verify_confirm_token(secret: &str, token: &str) -> Result<Uuid, ApiError> {
+pub fn verify_confirm_token(secret: &str, token: &str) -> Result<(Uuid, String), ApiError> {
     let key = &DecodingKey::from_base64_secret(secret)
         .map_err(|_| ApiError::internal_error().message("Auth misconfiguration"))?;
     let decoded = jsonwebtoken::decode::<ConfirmClaims>(&token, key, &Validation::default())
@@ -47,5 +47,5 @@ pub fn verify_confirm_token(secret: &str, token: &str) -> Result<Uuid, ApiError>
 
     let user_id = Uuid::parse_str(&decoded.claims.sub).map_err(|_| unauthorized())?;
 
-    Ok(user_id)
+    Ok((user_id, decoded.claims.email))
 }

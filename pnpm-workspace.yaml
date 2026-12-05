@@ -15,7 +15,7 @@ catalog:
   typescript: 7.0.2
   '@floating-ui/vue': 2.0.1
   '@samatech/fetch-api': 0.12.1
-  '@types/node': 24.19.4
+  '@types/node': 26.6.11
   '@vitejs/plugin-vue': 6.1.1
   terser: 5.51.4
 
@@ -23,5 +23,7 @@ catalog:
 overrides:
   '@samatech/vue-components>vue': 'catalog:'
 
-onlyBuiltDependencies:
-  - esbuild
+shamefullyHoist: true
+
+allowBuilds:
+  esbuild: true

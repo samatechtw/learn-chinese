@@ -4,6 +4,10 @@
       <template #right>
         <div v-if="emailUpdate" class="email-right f-col">
           <AppInput v-model="newEmail" :placeholder="ts('profile.new_email')" />
+          <PasswordInput
+            v-model="oldPassword"
+            :placeholder="ts('profile.old_password')"
+          />
           <ErrorMessage :error="errorKey && ts(errorKey)" />
           <div class="update-buttons">
             <div class="email-cancel cancel" @click="emailUpdate = false">
@@ -101,6 +105,7 @@ const email = computed(() => {
 })
 
 const showEmailUpdate = () => {
+  oldPassword.value = ''
   errorKey.value = undefined
   emailUpdate.value = true
   newEmail.value = store.user.email.value || ''
@@ -109,6 +114,7 @@ const showEmailUpdate = () => {
 const saveEmail = async () => {
   const payload: IUpdateUserApiRequest = {
     email: newEmail.value,
+    old_password: oldPassword.value,
   }
   saving.value = true
   await updateUser(payload, errorKey)
@@ -119,6 +125,7 @@ const saveEmail = async () => {
 }
 
 const showPasswordUpdate = () => {
+  oldPassword.value = ''
   errorKey.value = undefined
   passwordUpdate.value = true
 }

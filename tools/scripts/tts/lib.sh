@@ -35,7 +35,11 @@ set -a; source "$CONFIG_FILE"; set +a
 : "${PGPORT:=5433}"
 : "${PG_CONTAINER:=learn-dev-postgres}"
 : "${DB_NAME:=db_app}"
-: "${PGPASSWORD:=password}"
+# Use the same password as the dev runner, including older configured volumes.
+PGPASSWORD="${DB_PASSWORD:-${PGPASSWORD:-}}"
+if [[ -z "$PGPASSWORD" && -r "$TTS_DIR/dev-secrets.env" ]]; then
+  PGPASSWORD="$(sed -n 's/^DB_PASSWORD=//p' "$TTS_DIR/dev-secrets.env")"
+fi
 
 API_BASE="http://${LEARN_API_HOST}:${LEARN_API_PORT}"
 

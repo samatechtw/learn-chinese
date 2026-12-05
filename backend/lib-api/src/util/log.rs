@@ -27,7 +27,7 @@ fn init_nonblocking_layer(crate_name: &str) -> (NonBlocking, WorkerGuard) {
         format!("./logs/{}_log", crate_name), // Base log file name
         AppendTimestamp::with_format(
             "%y-%m-%d-%H",
-            FileLimit::Age(chrono::Duration::days(14)),
+            FileLimit::Age(Duration::from_secs(14 * 24 * 60 * 60)),
             DateFrom::Now,
         ),
         ContentLimit::Time(TimeFrequency::Daily), // Rotate daily

@@ -28,6 +28,10 @@ pub async fn get_tts(
         return Err(ApiError::bad_request().message("Query text cannot be empty"));
     }
 
+    if text.chars().count() > 500 {
+        return Err(ApiError::bad_request().message("Text exceeds 500 characters"));
+    }
+
     let preferred_provider = resolve_provider(
         context.config.tts_provider,
         language,
@@ -39,6 +43,14 @@ pub async fn get_tts(
     if let Some(cache_response) = get_cached_tts_response(&context, &request.cache_key).await? {
         return Ok(Json(cache_response));
     }
+
+    // Cache hits use no synthesis capacity. Bound both parallel work and provider spend.
+    static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
+    static MISSES: crate::app::helpers::MinuteLimit<30> = crate::app::helpers::MinuteLimit::new();
+    let _permit = SLOTS
+        .try_acquire()
+        .map_err(|_| ApiError::too_many_requests())?;
+    MISSES.check()?;
 
     let azure_key = &context.config.azure_tts_subscription_key;
 
@@ -377,7 +389,12 @@ fn resolve_provider(
 fn is_valid_azure_voice(language: &TtsLanguage, voice: &str) -> bool {
     let locale = language.locale();
     voice.starts_with(locale)
-        && voice.contains('-')
+        && voice
+            .strip_prefix(locale)
+            .is_some_and(|suffix| suffix.starts_with('-'))
+        && voice
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
         && voice.ends_with("Neural")
         && voice.len() <= 64
 }

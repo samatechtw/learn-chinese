@@ -10,7 +10,7 @@ pub async fn send_welcome_email(
     email: String,
 ) -> Result<(), ApiError> {
     let secret = context.config.confirm_shared_secret.clone();
-    let token = generate_confirm_token(user_id, 1440, secret).map_err(|e| {
+    let token = generate_confirm_token(user_id, &email, 1440, secret).map_err(|e| {
         ApiError::internal_error().message(format!("Confirm token fail: {}", e.to_string()))
     })?;
     /*
@@ -35,7 +35,7 @@ pub async fn resend_confirm_email(
     email: &str,
 ) -> Result<(), ApiError> {
     let secret = context.config.confirm_shared_secret.clone();
-    let token = generate_confirm_token(user_id, 1440, secret).map_err(|e| {
+    let token = generate_confirm_token(user_id, &email, 1440, secret).map_err(|e| {
         ApiError::internal_error().message(format!("Confirm token fail: {}", e.to_string()))
     })?;
     /*

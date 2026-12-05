@@ -24,9 +24,11 @@ spec:
           ports:
             - containerPort: 4052
           envFrom:
+            - secretRef:
+                name: db-test-credentials
+            - secretRef:
+                name: helper-test-secrets
             - configMapRef:
                 name: api-test-helper-config
             - configMapRef:
                 name: db-app-config
-            - configMapRef:
-                name: sendgrid-config

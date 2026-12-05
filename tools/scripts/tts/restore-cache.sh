@@ -57,10 +57,11 @@ for language in "${LANGUAGES[@]}"; do
   INSERT_SQL=""
   while IFS=$'\t' read -r key size; do
     [[ -z "$key" ]] && continue
-    base="${key##*/}"           # <cache_key>.<ext>
-    if [[ "$base" != *.* ]]; then
-      echo "    skip (no extension): $key" >&2; continue
+    if [[ ! "$size" =~ ^[0-9]+$ || ! "$key" =~ ^tts/(chinese|vietnamese)/[a-f0-9]{64}\.(wav|mp3)$ ]]; then
+      echo '    skipping an unrecognized TTS object' >&2
+      continue
     fi
+    base="${key##*/}"           # <cache_key>.<ext>
     cache_key="${base%.*}"
     ext="${base##*.}"
     objs=$((objs+1))

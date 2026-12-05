@@ -17,7 +17,11 @@ impl VieneuTtsClient {
         }
 
         Self {
-            client: Client::new(),
+            client: Client::builder()
+                .timeout(std::time::Duration::from_secs(60))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .expect("TTS client configuration"),
             base_url: base_url.trim_end_matches('/').to_string(),
             model_key,
         }

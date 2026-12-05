@@ -37,7 +37,6 @@
         @click.stop
       >
         <slot v-if="useSlot"></slot>
-        <div v-else-if="useHtml" class="message-html" v-html="message" />
         <template v-else-if="message">
           {{ message }}
         </template>
@@ -62,7 +61,6 @@ const props = withDefaults(
     customIcon?: boolean
     showArrow?: boolean
     placement?: Placement
-    useHtml?: boolean
     useSlot?: boolean
   }>(),
   {
@@ -71,7 +69,6 @@ const props = withDefaults(
     color: '#000',
     placement: 'left',
     hideDelay: 1000,
-    useHtml: false,
   },
 )
 
