@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Learn to read and type traditional Chinese mandarin.",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "type": "module",
   "packageManager": "pnpm@10.33.4",
@@ -19,7 +19,8 @@
     "dev:migrate": "node tools/scripts/dev.mjs --migrate",
     "dev:status": "node tools/scripts/dev.mjs --status",
     "dev:stop": "node tools/scripts/dev.mjs --stop",
-    "dev:web:run": "pnpm --filter '@samatech/frontend' run dev",
+    "dev:web:build": "node tools/scripts/dev.mjs --web-build",
+    "dev:web:run": "node tools/scripts/dev.mjs --web-only",
     "prod:web:build": "pnpm --filter '@samatech/frontend' run build",
     "prod:web:preview": "pnpm --filter '@samatech/frontend' run preview",
     "dev:api:build-aarch": "cd backend && CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-unknown-linux-gnu-gcc cargo build --target aarch64-unknown-linux-gnu",
@@ -41,12 +42,12 @@
   "homepage": "https://github.com/samatechtw/learn-chinese#Readme.md",
   "author": "Sam Pullman",
   "devDependencies": {
-    "oxlint": "^1.85.0",
-    "postcss-html": "^2.0.0",
-    "prettier": "^3.9.8",
-    "stylelint": "^17.15.0",
+    "oxlint": "^1.96.0",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.2",
+    "stylelint": "^18.2.0",
     "stylelint-config-html": "^2.0.0",
-    "stylelint-config-recommended": "^18.0.0",
+    "stylelint-config-recommended": "^19.1.0",
     "stylelint-config-recommended-vue": "^2.0.0",
     "tsx": "^4.23.15"
   }

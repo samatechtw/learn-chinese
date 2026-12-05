@@ -28,15 +28,14 @@ pnpm i
 #### Run
 
 ```bash
-# Postgres (docker), learn-api, api-test-helper and the vite dev server
+# Postgres (docker), learn-api, api-test-helper and the static frontend
 pnpm dev
 
 # After editing Rust: compile and wait for the API to serve the new binary
 pnpm dev:build
 ```
 
-The frontend hot-reloads. Rust isn't rebuilt automatically; `pnpm dev:build`
-rebuilds and restarts the affected app. See [docs/DEV.md](docs/DEV.md) for details.
+After frontend edits, run `pnpm dev:web:build` and refresh the browser. See [docs/DEV.md](docs/DEV.md) for details.
 
 **Build**
 

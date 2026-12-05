@@ -21,7 +21,7 @@ tools/k8s/ci               manifests CI deploys — not used locally
 
 `pnpm dev` runs everything as host processes plus a Postgres container:
 learn-api on `127.0.0.1:4010`, api-test-helper on `4052`, Postgres on `5433`,
-vite on `3050` (unless `tools/scripts/tts/config.env` moves them).
+the static frontend on `3050` (unless `tools/scripts/tts/config.env` moves them).
 
 **It is usually already running.** Check with `pnpm dev:status` before starting
 anything — a second `pnpm dev` will fail on the ports, and starting individual
@@ -49,7 +49,7 @@ against a stale binary is the most common way to get a confusing result here.
 |---|---|
 | Changed Rust source | `pnpm dev:build` |
 | Added a migration in `backend/db-app/migrations` | `pnpm dev:migrate` |
-| Changed env values / `config.env` | `pnpm dev:restart` |
+| Changed backend env values / `config.env` | `pnpm dev:restart` |
 | Just want to know what's running | `pnpm dev:status` |
 | Type-check only, no restart wanted | `cd backend && cargo check` |
 
@@ -64,9 +64,12 @@ Notes:
 - Don't add a file watcher, `cargo watch`, or a build-on-save hook.
 - Don't run `cargo run -p learn-api` while the stack is up; the port is taken.
 
-Frontend changes need none of this — vite hot-reloads.
-
 ## Frontend
+
+Use `pnpm dev:web:run` for frontend-only work or `pnpm dev` for the full stack.
+Both build the app and serve static files. After editing any web package or frontend
+environment setting, run `pnpm dev:web:build`, wait for success, and refresh the browser.
+Keep the existing server running. Never start the Vite dev server.
 
 One vite app built from three packages. `web/learn-chinese` and
 `web/learn-vietnamese` each export their routes (`chineseRoutes`,

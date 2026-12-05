@@ -6,7 +6,7 @@
 //   db-app            run once to migrate/seed, then exits
 //   learn-api         backend/target/debug/learn-api on 127.0.0.1:4010
 //   api-test-helper   backend/target/debug/api-test-helper on 127.0.0.1:4052
-//   frontend          vite dev server on 127.0.0.1:3050
+//   frontend          static frontend on 127.0.0.1:3050
 //
 // Compiling is always explicit — this script never rebuilds Rust on its own,
 // because a background cargo watcher is expensive on a machine running several
@@ -22,7 +22,9 @@
 //   3. the environment this script was started with
 //
 // Usage: node tools/scripts/dev.mjs [options]
-//   --no-web        don't start the vite dev server
+//   --web-build     rebuild the static frontend and exit
+//   --web-only      build and serve the frontend alone
+//   --no-web        don't start the static frontend
 //   --no-api        only postgres + migrations (useful with `cargo run` by hand)
 //   --reset-db      drop, recreate and reseed the app database on start
 //   --restore-tts   rebuild the tts_cache index from R2 after migrations
@@ -164,8 +166,7 @@ const HELPER_PORT = cfg('API_TEST_HELPER_PORT')
 const WEB_PORT = cfg('VITE_LEARN_FRONTEND_PORT')
 const DATABASE_URL = cfg('DATABASE_URL') ?? `postgres://postgres:${DB_PASSWORD}@127.0.0.1:${DB_PORT}/`
 
-// Origins the browser may load the app from. The vite dev server is the common
-// case; the rest cover a reverse proxy in front of it (see docs/DEV.md).
+// Browser origins for local access (see docs/DEV.md for a public reverse proxy).
 const CORS = cfg('APP_API_CORS') ??
   [
     `http://127.0.0.1:${WEB_PORT}`,
@@ -699,8 +700,26 @@ const statusCommand = async () => {
   return 0
 }
 
+const frontend = (script) => ['--filter', '@samatech/frontend', 'run', script]
+const buildWeb = () => {
+  const result = sh('pnpm', frontend('build:dev'), { cwd: ROOT, env: webEnv, stdio: 'inherit' })
+  if (result.status !== 0) fail('Frontend build failed')
+}
+
+const startWeb = async () => {
+  if (!(await portFree(WEB_PORT))) fail(`Port ${WEB_PORT} (frontend) is already in use.`)
+  buildWeb()
+  return startProcess('web', 'pnpm', frontend('serve:dev'), webEnv)
+}
+
 // --- main --------------------------------------------------------------------
 const main = async () => {
+  if (has('--web-build')) return buildWeb()
+  if (has('--web-only')) {
+    const child = await startWeb()
+    child.on('close', (code) => { process.exitCode = code ?? 1 })
+    return
+  }
   if (opts.stop) {
     stopPostgres()
     return
@@ -748,10 +767,7 @@ const main = async () => {
     startWatching()
   }
 
-  if (opts.web) {
-    if (!(await portFree(WEB_PORT))) fail(`Port ${WEB_PORT} (vite) is already in use.`)
-    startProcess('web', 'pnpm', ['--filter', '@samatech/frontend', 'run', 'dev'], webEnv)
-  }
+  if (opts.web) await startWeb()
 
   const lines = [
     '',

@@ -20,6 +20,6 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "vitest": "5.0.1"
+    "vitest": "catalog:"
   }
 }

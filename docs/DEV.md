@@ -13,7 +13,7 @@ pnpm dev
 | `db-app`          | runs once (migrate + seed), exits    | —                                |
 | `learn-api`       | host process                         | `http://127.0.0.1:4010`          |
 | `api-test-helper` | host process                         | `http://127.0.0.1:4052`          |
-| frontend (vite)   | host process                         | `http://127.0.0.1:3050`          |
+| static frontend   | host process                         | `http://127.0.0.1:3050`          |
 
 Ctrl-C stops every process it started; the Postgres container is left running so
 the next start is instant.
@@ -50,12 +50,18 @@ Use `pnpm dev:migrate` after adding a migration under
 `backend/db-app/migrations` — `pnpm dev:build` compiles `db-app` but does not
 apply anything.
 
-Frontend code needs none of this: vite handles it with HMR.
+## Changing frontend code
+
+`pnpm dev` and the frontend-only `pnpm dev:web:run` build in development mode and serve
+`web/frontend/tmp/dev-dist` on port 3050. After editing the frontend or either language
+package, run `pnpm dev:web:build` and refresh the browser. The rebuild reads the same
+`config.env` as startup. Supply any shell environment overrides to both commands.
+Production builds use a separate directory, `web/frontend/dist`.
 
 ## Flags
 
 ```bash
-pnpm dev --no-web        # backend only (run vite yourself, or don't)
+pnpm dev --no-web        # backend only
 pnpm dev --no-api        # postgres + migrations only, e.g. to `cargo run` by hand
 pnpm dev --reset-db      # drop, recreate and reseed the app database first
 pnpm dev --restore-tts   # rebuild the tts_cache index from R2 (see TTS.md)
@@ -90,10 +96,9 @@ which is why learn-api sits on `4010`. Postgres is on `5433` because `5432` is
 usually taken by another project's database. Both are overridable, per above.
 
 If you reach the app through a reverse proxy (e.g. an HTTPS host name so a phone
-on the LAN can use it), point the proxy at the vite port and set
-`VITE_API_HOST` in `config.env` to the API's public URL — vite picks up `VITE_*`
-variables from the environment, and the value must also appear in
-`APP_API_CORS`.
+on the LAN can use it), point the proxy at the static frontend on `127.0.0.1:3050` (or your configured port).
+Set `VITE_API_HOST` in `config.env` to the API’s public URL before building and include
+the public frontend origin in `APP_API_CORS`.
 
 ## API tests
 

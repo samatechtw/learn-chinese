@@ -10,7 +10,9 @@
     "dist"
   ],
   "scripts": {
-    "dev": "vite",
+    "dev": "node ../../tools/scripts/dev.mjs --web-only",
+    "build:dev": "vite build --mode development --outDir tmp/dev-dist",
+    "serve:dev": "serve --single --no-clipboard --no-port-switching --listen tcp://127.0.0.1:${VITE_LEARN_FRONTEND_PORT:-3050} tmp/dev-dist",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -35,6 +37,7 @@
     "@vitejs/plugin-vue": "catalog:",
     "postcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "serve": "14.2.8"
   }
 }

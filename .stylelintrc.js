@@ -13,6 +13,10 @@ const customAtRules = [
 export default {
   root: true,
   extends: 'stylelint-config-recommended-vue',
+  overrides: [
+    // Vue style blocks use PostCSS variables and v-bind() expressions.
+    { files: ['**/*.vue'], rules: { 'value-no-invalid': null } },
+  ],
   rules: {
     'at-rule-empty-line-before': null,
     'no-empty-source': null,
