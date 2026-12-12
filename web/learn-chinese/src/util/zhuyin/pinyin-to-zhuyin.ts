@@ -152,3 +152,35 @@ export const pinyinToZhuyin = (pinyin: string): string =>
       return word ? leading + syllableToZhuyin(word) + trailing : token
     })
     .join(' ')
+
+// Reuse the syllable spellings above. Standalone finals use y/w where appropriate.
+const spellings = new Map<string, string>()
+for (const [final, symbols] of Object.entries(FINALS)) {
+  spellings.set(symbols, final)
+  for (const [initial, symbol] of Object.entries(INITIALS)) {
+    const ending = 'jqx'.includes(initial) ? final.replace('ü', 'u') : final
+    spellings.set(symbol + symbols, initial + ending)
+  }
+}
+for (const [pinyin, symbols] of Object.entries(WHOLE)) spellings.set(symbols, pinyin)
+for (const initial of BARE_I) spellings.set(INITIALS[initial], initial + 'i')
+spellings.set('ㄝ', 'ê')
+spellings.set('ㄧㄜ', 'ye')
+
+const accents: Record<string, string> = {
+  '': '\u0304',
+  ˊ: '\u0301',
+  ˇ: '\u030c',
+  ˋ: '\u0300',
+}
+
+export const zhuyinToPinyin = (reading: string): string =>
+  reading.replace(/(˙?)([ㄅ-ㄩ]+)([ˊˇˋ˙]?)/g, (syllable, neutral, body, tone) => {
+    const pinyin = spellings.get(body)
+    if (!pinyin) return syllable
+    if (neutral || tone === '˙') return pinyin
+    // Mark a or e first, then o in ou, otherwise the last vowel.
+    return pinyin.replace(/[aeê]|o(?=u)|[iouü](?!.*[aeêiouü])/u, (vowel) =>
+      (vowel + accents[tone]).normalize('NFC'),
+    )
+  })

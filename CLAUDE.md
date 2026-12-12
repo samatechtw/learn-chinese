@@ -20,7 +20,7 @@ tools/k8s/ci               manifests CI deploys — not used locally
 ## The dev stack
 
 `pnpm dev` runs everything as host processes plus a Postgres container:
-learn-api on `127.0.0.1:4010`, api-test-helper on `4052`, Postgres on `5433`,
+learn-api on `127.0.0.1:4010`, Postgres on `5433`,
 the static frontend on `3050` (unless `tools/scripts/tts/config.env` moves them).
 
 **It is usually already running.** Check with `pnpm dev:status` before starting
@@ -146,8 +146,8 @@ pnpm test:web        # learn-chinese unit tests (vitest)
 cd backend && cargo test
 ```
 
-`pnpm api-test` resets the database through api-test-helper, so it replaces
-the dev database’s users with test accounts.
+`pnpm api-test` runs its own API and reset helper against a disposable database.
+The app database persists across restarts. See `docs/DEV.md` for backup and recovery.
 
 The frontend's only unit tests are `pnpm test:web` (menu data and question
 building), and no check type-checks it. Vite strips types

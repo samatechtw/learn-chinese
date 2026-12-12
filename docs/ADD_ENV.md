@@ -3,7 +3,7 @@
 ## Backend
 
 - Put local defaults in `tools/scripts/dev.mjs` and pass each value to the service that uses
-  it through `apiEnv`, `helperEnv` or `dbEnv`. Put machine-specific values in the ignored
+  it through `apiEnv` or `dbEnv`. Put machine-specific values in the ignored
   `tools/scripts/tts/config.env`. Shell environment variables override them.
 - For bare Cargo runs, add ordinary settings to the service’s `.env` and export its secrets.
 - Supply production secrets at runtime. CI creates disposable Kubernetes Secrets in

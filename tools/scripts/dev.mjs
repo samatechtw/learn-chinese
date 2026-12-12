@@ -5,7 +5,6 @@
 //   postgres          docker container `learn-dev-postgres` on 127.0.0.1:5433
 //   db-app            run once to migrate, then exits
 //   learn-api         backend/target/debug/learn-api on 127.0.0.1:4010
-//   api-test-helper   backend/target/debug/api-test-helper on 127.0.0.1:4052
 //   frontend          static frontend on 127.0.0.1:3050
 //
 // Compiling is always explicit — this script never rebuilds Rust on its own,
@@ -26,18 +25,22 @@
 //   --web-only      build and serve the frontend alone
 //   --no-web        don't start the static frontend
 //   --no-api        only postgres + migrations (useful with `cargo run` by hand)
-//   --reset-db      drop and recreate the app database on start
+//   --backup-db     save a full dump of the running app database
+//   --restore-db    restore a dump (defaults to the latest), then exit
+//   --reset-db      back up the app database and start empty
 //   --restore-tts   rebuild the tts_cache index from R2 after migrations
 //   --stop          stop and remove the postgres container, then exit
-//   --clean         --stop, and also delete its data volume
+//   --clean         back up before removing the container and volume
 //   --help
 //
 // Commands for a stack that is already running (they talk to it and exit):
 //   --build         cargo build, then block until the new binary is serving
-//   --restart       restart learn-api + api-test-helper without rebuilding
+//   --restart       restart learn-api without rebuilding
 //   --migrate       run db-app migrations, then restart the apps
 //   --status        report what the running stack is doing
 
+import { homedir } from 'node:os'
+import { postgres, PG_IMAGE } from './dev-db.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, linkSync, readFileSync, unlinkSync, statSync, watch, writeFileSync } from 'node:fs'
@@ -53,15 +56,12 @@ const TARGET = join(BACKEND, 'target/debug')
 
 const PG_CONTAINER = 'learn-dev-postgres'
 const PG_VOLUME = 'learn-dev-pgdata-19'
-const PG_IMAGE = 'postgres:19.0-trixie'
 
 const DEFAULTS = {
   DB_PORT: '5433',
   DB_NAME: 'db_app',
   APP_API_HOST: '127.0.0.1',
   APP_API_PORT: '4010',
-  API_TEST_HELPER_HOST: '127.0.0.1',
-  API_TEST_HELPER_PORT: '4052',
   VITE_LEARN_FRONTEND_PORT: '3050',
   SENDGRID_API_KEY: 'dev',
   S3_URL: 'https://dev.r2.cloudflarestorage.com',
@@ -156,14 +156,14 @@ const ENV_ONLY = new Set(['AZURE_TTS_SUBSCRIPTION_KEY', 'AZURE_TTS_REGION'])
 
 const signingKeys = ['APP_AUTH_SECRET', 'CONFIRM_SHARED_SECRET']
 const testKeys = ['API_TEST_RESET_KEY', 'API_TEST_ADMIN_PASSWORD', 'API_TEST_USER_PASSWORD']
-const secretKeys = [...signingKeys, ...testKeys]
+const randomSecret = () => randomBytes(32).toString('base64')
 let generatedSecrets
 const devSecrets = () => {
   if (generatedSecrets) return generatedSecrets
   const path = join(SCRIPT_DIR, 'tts', 'dev-secrets.env')
   if (!existsSync(path)) {
     const tmp = `${path}.${randomUUID()}.env`
-    const values = secretKeys.map((key) => `${key}=${randomBytes(32).toString('base64')}`)
+    const values = signingKeys.map((key) => `${key}=${randomSecret()}`)
     values.push(`DB_PASSWORD=${randomBytes(32).toString('hex')}`)
     writeFileSync(tmp, values.join('\n') + '\n', { flag: 'wx', mode: 0o600 })
     try {
@@ -180,15 +180,17 @@ const devSecrets = () => {
 
 const cfg = (key) =>
   process.env[key] ?? (ENV_ONLY.has(key) ? undefined : fileEnv[key]) ?? DEFAULTS[key] ??
-  (secretKeys.includes(key) ? devSecrets()[key] : undefined)
+  (signingKeys.includes(key) ? devSecrets()[key] : undefined)
 
 const DB_PORT = cfg('DB_PORT')
 const DB_NAME = cfg('DB_NAME')
+const backupDir = join(process.env.XDG_STATE_HOME || join(homedir(), '.local/state'), 'learn/backups', DB_NAME)
+const db = postgres(PG_CONTAINER, DB_NAME, backupDir)
 const DB_PASSWORD = cfg('DB_PASSWORD') ?? cfg('PGPASSWORD') ?? devSecrets().DB_PASSWORD
 const API_PORT = cfg('APP_API_PORT')
-const HELPER_PORT = cfg('API_TEST_HELPER_PORT')
 const WEB_PORT = cfg('VITE_LEARN_FRONTEND_PORT')
-const DATABASE_URL = cfg('DATABASE_URL') ?? `postgres://postgres:${encodeURIComponent(DB_PASSWORD)}@127.0.0.1:${DB_PORT}/`
+const localUrl = `postgres://postgres:${encodeURIComponent(DB_PASSWORD)}@127.0.0.1:${DB_PORT}/`
+const DATABASE_URL = cfg('DATABASE_URL') ?? localUrl
 
 // Browser origins for local access (see docs/DEV.md for a public reverse proxy).
 const CORS = cfg('APP_API_CORS') ??
@@ -230,16 +232,8 @@ for (const key of ['OPENAI_TTS_BASE_URL', 'OPENAI_TTS_API_KEY', 'VIENEU_TTS_BASE
   if (value) apiEnv[key] = value
 }
 
-const helperEnv = {
-  ...sharedEnv,
-  ...Object.fromEntries(testKeys.map((key) => [key, cfg(key)])),
-  API_TEST_HELPER_HOST: cfg('API_TEST_HELPER_HOST'),
-  API_TEST_HELPER_PORT: HELPER_PORT,
-}
-
-// db-app drops the database when EXEC_ENV=dev, so the dev database
-// is only wiped when explicitly asked for.
-const dbEnv = { ...sharedEnv, EXEC_ENV: opts.resetDb ? 'dev' : 'ci' }
+// db-app must only migrate, even on later SIGUSR2 requests after a reset.
+const dbEnv = { ...sharedEnv, EXEC_ENV: 'ci' }
 
 const webEnv = {
   ...process.env,
@@ -271,16 +265,36 @@ const containerState = () => {
   return res.status === 0 ? res.stdout.trim() : null
 }
 
-const stopPostgres = () => {
+const checkedDocker = (...args) => {
+  const result = docker(...args)
+  if (result.status !== 0) fail(result.stderr?.trim() || result.error?.message || 'Docker failed')
+  return result.stdout.trim()
+}
+
+const checkPostgresPort = () => {
+  const binding = checkedDocker('port', PG_CONTAINER, '5432/tcp')
+  if (binding !== `127.0.0.1:${DB_PORT}`) fail(`Unexpected Postgres binding: ${binding}`)
+}
+
+const stopPostgres = async () => {
+  checkedDocker('info')
+  if (opts.clean) {
+    const volumes = checkedDocker('volume', 'ls', '-q').split('\n')
+    if (!volumes.includes(PG_VOLUME)) fail(`Missing data volume ${PG_VOLUME}`)
+    await startPostgres()
+    const volume = checkedDocker('inspect', '-f',
+      '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}', PG_CONTAINER)
+    if (volume !== PG_VOLUME) fail(`Unexpected volume on ${PG_CONTAINER}`)
+    db.beforeClean()
+  }
   if (containerState()) {
     log('db', `Removing container ${PG_CONTAINER}`)
-    docker('rm', '-f', PG_CONTAINER)
-  } else {
-    log('db', `No ${PG_CONTAINER} container to remove`)
+    checkedDocker('stop', PG_CONTAINER)
+    checkedDocker('rm', PG_CONTAINER)
   }
   if (opts.clean) {
     log('db', `Removing volume ${PG_VOLUME}`)
-    docker('volume', 'rm', PG_VOLUME)
+    checkedDocker('volume', 'rm', PG_VOLUME)
   }
 }
 
@@ -307,7 +321,7 @@ const startPostgres = async () => {
     log('db', `Creating ${PG_CONTAINER} (${PG_IMAGE}) on 127.0.0.1:${DB_PORT}`)
     const res = docker(
       'run', '-d',
-      '--name', PG_CONTAINER,
+      '--name', PG_CONTAINER, '--restart', 'unless-stopped',
       '-p', `127.0.0.1:${DB_PORT}:5432`,
       '-e', 'POSTGRES_USER=postgres',
       '-e', `POSTGRES_PASSWORD=${DB_PASSWORD}`,
@@ -317,8 +331,11 @@ const startPostgres = async () => {
     if (res.status !== 0) fail(`docker run failed: ${res.stderr?.trim()}`)
   }
 
+  checkPostgresPort()
+  if (state && checkedDocker('inspect', '-f', '{{.HostConfig.RestartPolicy.Name}}', PG_CONTAINER) === 'no')
+    checkedDocker('update', '--restart', 'unless-stopped', PG_CONTAINER)
   for (let i = 0; i < 60; i++) {
-    if (docker('exec', PG_CONTAINER, 'pg_isready', '-U', 'postgres').status === 0) return
+    if (docker('exec', PG_CONTAINER, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres').status === 0) return
     await sleep(500)
   }
   fail('Postgres did not become ready in 30s')
@@ -407,7 +424,6 @@ const stopProcess = async (tag) => {
 // --- app definitions ---------------------------------------------------------
 const APPS = {
   api: { bin: join(TARGET, 'learn-api'), env: () => apiEnv },
-  helper: { bin: join(TARGET, 'api-test-helper'), env: () => helperEnv },
 }
 const APP_TAGS = Object.keys(APPS)
 
@@ -445,7 +461,6 @@ const mtimeOf = (file) => {
 const state = {
   supervisorPid: process.pid,
   apiPort: API_PORT,
-  helperPort: HELPER_PORT,
   webPort: WEB_PORT,
   dbPort: DB_PORT,
   // tag -> epoch ms of the most recent (re)start; `--build` waits for these to advance
@@ -489,12 +504,7 @@ const httpOk = (url) =>
     })
   })
 
-// learn-api has a real health route; api-test-helper does not, so a successful
-// connect to its port is the best signal available.
-const appHealthy = (tag) =>
-  tag === 'api'
-    ? httpOk(`http://127.0.0.1:${API_PORT}/api/healthz`)
-    : portFree(HELPER_PORT).then((free) => !free)
+const appHealthy = () => httpOk(`http://127.0.0.1:${API_PORT}/api/healthz`)
 
 const waitHealthy = async (tags, timeoutMs = 30_000) => {
   const deadline = Date.now() + timeoutMs
@@ -509,11 +519,11 @@ const waitHealthy = async (tags, timeoutMs = 30_000) => {
 }
 
 // Stop db-app when it finishes migrations and enters its Kubernetes sleep loop.
-const runMigrations = () =>
+const runMigrations = (env = dbEnv) =>
   new Promise((res) => {
     const bin = join(TARGET, 'db-app')
     if (!existsSync(bin)) fail(`${bin} is missing — run \`cargo build\` in backend/`)
-    const child = spawn(bin, [], { cwd: BACKEND, env: dbEnv, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(bin, [], { cwd: BACKEND, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
     let done = false
     const finish = (ok) => {
       if (done) return
@@ -742,59 +752,94 @@ const startWeb = async () => {
   return startProcess('web', 'pnpm', frontend('serve:dev'), webEnv)
 }
 
+// Tests repeatedly truncate users. Never point the reset helper at the app database.
+const testPort = () => new Promise((resolve, reject) => {
+  const server = net.createServer().once('error', reject)
+  server.listen(0, '127.0.0.1', () => {
+    const { port } = server.address()
+    server.close(() => resolve(String(port)))
+  })
+})
+
+async function apiTest() {
+  const name = 'learn_test_' + randomUUID().replaceAll('-', '')
+  checkPostgresPort()
+  const secrets = Object.fromEntries([...signingKeys, ...testKeys].map(key => [key, randomSecret()]))
+  const env = { ...dbEnv, ...secrets, DB_NAME: name, DATABASE_URL: localUrl, RUST_LOG: 'error' }
+  const [apiPort, helperPort] = await Promise.all([testPort(), testPort()])
+  const apiUrl = `http://127.0.0.1:${apiPort}`
+  const helperUrl = `http://127.0.0.1:${helperPort}`
+  db.sql(`CREATE DATABASE ${name}`)
+  // Also clean up on Ctrl-C and early exits during startup.
+  process.once('exit', () => {
+    killChildren()
+    db.sql(`DROP DATABASE ${name} WITH (FORCE)`)
+  })
+  if (!(await runMigrations(env))) fail('Test database migration failed')
+  const api = startProcess('api', APPS.api.bin, [], {
+    ...apiEnv, ...env, APP_API_HOST: '127.0.0.1', APP_API_PORT: apiPort,
+    SENDGRID_API_KEY: 'dev', AZURE_TTS_SUBSCRIPTION_KEY: 'dev', APP_TTS_PROVIDER: 'azure',
+    OPENAI_TTS_BASE_URL: undefined, VIENEU_TTS_BASE_URL: 'http://127.0.0.1:1',
+  }, BACKEND)
+  const helper = startProcess('helper', join(TARGET, 'api-test-helper'), [], {
+    ...env, API_TEST_HELPER_HOST: '127.0.0.1', API_TEST_HELPER_PORT: helperPort,
+  }, BACKEND)
+  const deadline = Date.now() + 30_000
+  while (!(await httpOk(apiUrl + '/api/healthz')) || await portFree(helperPort)) {
+    if (Date.now() > deadline || api.exitCode !== null || helper.exitCode !== null)
+      fail('Test servers failed to start')
+    await sleep(100)
+  }
+  const args = ['run', '-r', './web/api-test', ...argv.filter(arg => arg !== '--api-test')]
+  const suite = spawn('./web/api-test/node_modules/.bin/vitest', args, {
+    cwd: ROOT, stdio: 'inherit', env: { ...env, API_URL: apiUrl, API_TEST_HELPER_URL: helperUrl },
+  })
+  suite.on('close', code => process.exit(code ?? 1))
+}
+
 // --- main --------------------------------------------------------------------
 const main = async () => {
-  if (has('--api-test')) {
-    const env = {
-      ...process.env,
-      ...Object.fromEntries(secretKeys.map((key) => [key, cfg(key)])),
-      API_URL: cfg('API_URL') ?? `http://127.0.0.1:${API_PORT}`,
-      API_TEST_HELPER_URL: cfg('API_TEST_HELPER_URL') ?? `http://127.0.0.1:${HELPER_PORT}`,
-    }
-    const args = ['run', '-r', './web/api-test', ...argv.filter((arg) => arg !== '--api-test')]
-    const result = sh('./web/api-test/node_modules/.bin/vitest', args, {
-      cwd: ROOT, env, stdio: 'inherit',
-    })
-    process.exit(result.status ?? 1)
+  if (DATABASE_URL !== localUrl && (opts.clean || opts.resetDb || has('--backup-db') || has('--restore-db')))
+    fail('Database maintenance requires the managed Postgres container. Check DATABASE_URL.')
+  if (has('--backup-db')) {
+    checkPostgresPort()
+    return db.backup()
   }
+  if (has('--restore-db')) {
+    const file = argv[argv.indexOf('--restore-db') + 1] ?? db.latest()
+    await startPostgres()
+    return db.restore(file)
+  }
+  if (has('--api-test')) return apiTest()
   if (has('--web-build')) return buildWeb()
   if (has('--web-only')) {
     const child = await startWeb()
     child.on('close', (code) => { process.exitCode = code ?? 1 })
     return
   }
-  if (opts.stop) {
-    stopPostgres()
-    return
-  }
+  if (opts.stop) return stopPostgres()
   if (opts.build) return process.exit(await buildCommand())
   if (opts.restart) return process.exit(await signalCommand('SIGHUP', 'Restart'))
   if (opts.migrate) return process.exit(await signalCommand('SIGUSR2', 'Migrate'))
   if (opts.status) return process.exit(await statusCommand())
 
-  const info = docker('info')
-  if (info.status !== 0) fail(info.stderr?.trim() || 'Docker is unavailable.')
+  if (opts.api && !(await portFree(API_PORT))) fail(`Port ${API_PORT} is already in use.`)
+  checkedDocker('info')
 
   await startPostgres()
-
-  if (!/^[a-zA-Z_][a-zA-Z_0-9]{0,62}$/.test(DB_NAME)) fail('Invalid DB_NAME')
-  const fresh =
-    docker(
-      'exec', PG_CONTAINER, 'psql', '-U', 'postgres', '-tAc',
-      `SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'`,
-    ).stdout.trim() !== '1'
 
   log('dev', 'Building backend (cargo build)')
   const buildStart = Date.now()
   if (!(await cargoBuild())) fail('Backend build failed')
   log('dev', `Built in ${((Date.now() - buildStart) / 1000).toFixed(1)}s`)
 
-  log('db', opts.resetDb ? 'Resetting database' : 'Running migrations')
+  const fresh = DATABASE_URL === localUrl && db.prepare(opts.resetDb)
+  log('db', 'Running migrations')
   if (!(await runMigrations())) fail('Database setup failed')
 
   // The tts_cache index is rebuildable from R2, so restore it when the database
   // is new (or on request). See docs/TTS.md.
-  if (opts.restoreTts || ((fresh || opts.resetDb) && existsSync(configEnvPath))) {
+  if (opts.restoreTts || (fresh && existsSync(configEnvPath))) {
     const restore = join(SCRIPT_DIR, 'tts/restore-cache.sh')
     if (existsSync(restore)) {
       log('dev', 'Rebuilding the TTS cache index from R2')
@@ -804,11 +849,7 @@ const main = async () => {
   }
 
   if (opts.api) {
-    for (const port of [API_PORT, HELPER_PORT]) {
-      if (!(await portFree(port))) fail(`Port ${port} is already in use.`)
-    }
     startApp('api')
-    startApp('helper')
     startWatching()
   }
 
@@ -817,8 +858,7 @@ const main = async () => {
   const lines = [
     '',
     '=== learn dev stack (Ctrl-C to stop) ===',
-    `learn-api:        http://127.0.0.1:${API_PORT}`,
-    `api-test-helper:  http://127.0.0.1:${HELPER_PORT}`,
+    opts.api ? `learn-api:        http://127.0.0.1:${API_PORT}` : 'learn-api:        not started (--no-api)',
     `postgres:         127.0.0.1:${DB_PORT} (container ${PG_CONTAINER})`,
     opts.web
       ? `frontend:         http://127.0.0.1:${WEB_PORT}`

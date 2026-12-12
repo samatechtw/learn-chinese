@@ -152,6 +152,7 @@
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { Modal, Spinner } from '@frontend/components/widgets'
 import { IMoeDictEntry, IMoeDictHeteronym } from '@frontend/types'
+import { cleanMoeText as cleanText, fetchMoeEntry } from '@learn-chinese/util/moedict'
 
 const props = defineProps<{
   word?: string
@@ -201,11 +202,6 @@ const topPronunciations = computed(() =>
     .filter((p) => p.b || p.p),
 )
 
-const cleanText = (text?: string): string => {
-  if (!text) return ''
-  return text.replace(/[`~￹￺￻]/g, '')
-}
-
 const visibleDefinitions = (heteronym: IMoeDictHeteronym, index: number) => {
   const defs = heteronym.d ?? []
   if (heteronymExpanded[index]) return defs
@@ -225,14 +221,7 @@ const lookup = async (query: string) => {
   loading.value = true
   error.value = ''
   try {
-    const res = await fetch(
-      `https://www.moedict.tw/a/${encodeURIComponent(trimmed)}.json`,
-    )
-    if (!res.ok) {
-      throw new Error('No entry found for that word.')
-    }
-    const data = (await res.json()) as IMoeDictEntry
-    entry.value = data
+    entry.value = await fetchMoeEntry(trimmed)
     Object.keys(heteronymExpanded).forEach((key) => delete heteronymExpanded[Number(key)])
   } catch (err) {
     console.error(err)

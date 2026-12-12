@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { pinyinToZhuyin } from './pinyin-to-zhuyin'
+import { pinyinToZhuyin, zhuyinToPinyin } from './pinyin-to-zhuyin'
 
-describe('pinyinToZhuyin', () => {
+describe('Pinyin and Zhuyin', () => {
   it.each([
+    ['nǐ hǎo yín háng', 'ㄋㄧˇ ㄏㄠˇ ㄧㄣˊ ㄏㄤˊ'],
+    ['liú guì xué', 'ㄌㄧㄡˊ ㄍㄨㄟˋ ㄒㄩㄝˊ'],
     ['zhū dǔ', 'ㄓㄨ ㄉㄨˇ'],
     ['jiǎo zi', 'ㄐㄧㄠˇ ˙ㄗ'],
     ['xuě cài ròu sī miàn', 'ㄒㄩㄝˇ ㄘㄞˋ ㄖㄡˋ ㄙ ㄇㄧㄢˋ'],
@@ -16,5 +18,6 @@ describe('pinyinToZhuyin', () => {
     ['dà de (xiǎo), liǎng', 'ㄉㄚˋ ˙ㄉㄜ (ㄒㄧㄠˇ), ㄌㄧㄤˇ'],
   ])('%s → %s', (pinyin, zhuyin) => {
     expect(pinyinToZhuyin(pinyin)).toBe(zhuyin)
+    expect(zhuyinToPinyin(zhuyin)).toBe(pinyin)
   })
 })

@@ -1,12 +1,19 @@
 <template>
-  <div class="zhuyin-keyboard f-col" :class="{ 'hide-zhuyin': hideZhuyin }">
+  <div
+    class="zhuyin-keyboard f-col"
+    :class="{ 'hide-zhuyin': hideZhuyin, 'with-controls': !!$slots.default }"
+  >
     <div v-for="(row, index) in keyLayout" :class="`row row${index}`">
       <div
         v-for="key in row"
         :key="key"
         class="key-w"
-        :class="{ pressed: keysDown.has(key), [`k${key}`]: true }"
-        @mousedown="pressKey(key)"
+        :class="{
+          pressed: keysDown.has(key),
+          highlighted: highlight?.includes(zhuyinSymbols[key]?.s ?? ' '),
+          [`k${key}`]: true,
+        }"
+        @mousedown.prevent="pressKey(key)"
         @mouseup="keysDown.delete(key)"
         @mouseleave="keysDown.delete(key)"
       >
@@ -23,6 +30,7 @@
         </div>
       </div>
     </div>
+    <div v-if="$slots.default" class="edit-row"><slot /></div>
   </div>
 </template>
 
@@ -37,6 +45,7 @@ const emit = defineEmits<{
 defineProps<{
   showPinyin?: boolean
   hideZhuyin?: boolean
+  highlight?: string
 }>()
 
 const keyLayout: KeyType[][] = [
@@ -125,8 +134,8 @@ $marginH: 8px;
 .row3 {
   padding-left: calc($keysize * 1.2);
 }
-.key-w {
-  @mixin size $keysize;
+.key-w,
+:slotted(.edit-key) {
   border: 1px solid black;
   border-radius: 7px;
   box-shadow: -2px 2px 2px black;
@@ -135,6 +144,10 @@ $marginH: 8px;
   background-color: #2d2d2d;
   user-select: none;
   cursor: pointer;
+  &.highlighted {
+    background: $color2;
+    border-color: white;
+  }
   &.pressed {
     background-color: #3d3d3d;
     box-shadow: -2px 2px 2px black;
@@ -145,6 +158,31 @@ $marginH: 8px;
     background-color: #353535;
   }
 }
+.key-w {
+  @mixin size $keysize;
+}
+.edit-row {
+  display: flex;
+  justify-content: center;
+}
+:slotted(.edit-key) {
+  color: #eeeae7;
+  @mixin title-regular 16px;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  line-height: 1;
+  padding: 0 16px;
+  margin-bottom: 0;
+  &:disabled {
+    color: #aaa;
+    cursor: default;
+  }
+  &:active:enabled {
+    background: #3d3d3d;
+  }
+}
 .key {
   @mixin size 100%;
   display: flex;
@@ -152,6 +190,11 @@ $marginH: 8px;
   justify-content: center;
   border-radius: 7px;
   position: relative;
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .with-controls .key-w {
+    height: 52px;
+  }
 }
 $smallHeight: 68px;
 
@@ -178,14 +221,30 @@ $smallHeight: 68px;
   .row3 {
     padding-left: $marginH;
   }
+  .edit-row {
+    align-self: start;
+    width: 86%;
+    min-height: $smallHeight;
+    align-items: center;
+  }
+  :slotted(.edit-key) {
+    padding: 0 6px;
+    font-size: 14px;
+  }
   .k- {
     position: absolute;
     top: calc(($smallHeight + 8px) * 4);
     right: 24%;
     width: 9%;
   }
+  .with-controls .k- {
+    right: 2%;
+  }
 }
 @media (max-width: 500px) {
+  .with-controls .p {
+    font-size: 12px;
+  }
   .s {
     font-size: 20px;
   }

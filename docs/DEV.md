@@ -12,7 +12,6 @@ pnpm dev
 | `postgres`        | docker container `learn-dev-postgres`| `127.0.0.1:5433`                 |
 | `db-app`          | runs migrations, then exits          | —                                |
 | `learn-api`       | host process                         | `http://127.0.0.1:4010`          |
-| `api-test-helper` | host process                         | `http://127.0.0.1:4052`          |
 | static frontend   | host process                         | `http://127.0.0.1:3050`          |
 
 Ctrl-C stops every process it started; the Postgres container is left running so
@@ -63,15 +62,34 @@ Production builds use a separate directory, `web/frontend/dist`.
 ```bash
 pnpm dev --no-web        # backend only
 pnpm dev --no-api        # postgres + migrations only, e.g. to `cargo run` by hand
-pnpm dev --reset-db      # drop and recreate the app database first
 pnpm dev --restore-tts   # rebuild the tts_cache index from R2 (see TTS.md)
 pnpm dev:stop            # stop and remove the postgres container (keeps its data)
-node tools/scripts/dev.mjs --clean   # ...and delete the data volume too
 ```
 
-The database **persists** across restarts. `db-app` drops the database when
-`EXEC_ENV=dev`, so the runner gives it `EXEC_ENV=ci` unless you pass
-`--reset-db`.
+## Database recovery
+
+The app uses one persistent Postgres volume. Docker restarts the container unless
+you stopped it. Normal starts only apply migrations to an existing database.
+
+```bash
+pnpm db:backup                    # save a full dump while Postgres is running
+pnpm dev --clean                  # back up, then remove the container and volume
+pnpm dev                          # restore the latest dump if the database is missing
+pnpm dev --reset-db               # back up, then start with an empty app database
+pnpm db:restore                   # restore the latest dump and exit
+pnpm db:restore /path/to/old.dump # restore a specific trusted dump and exit
+```
+
+- Stop the API and disconnect other clients before cleaning, resetting or restoring.
+  A failed backup blocks the clear. A clean also refuses volumes with other app databases.
+- Restore loads a temporary database before replacing the current one. It backs up the
+  current state first, so keep the printed filename if you want to undo a restore.
+  Run `pnpm dev` afterward to apply any newer migrations.
+- Private dumps live in `~/.local/state/learn/backups/<DB_NAME>/` (or under
+  `$XDG_STATE_HOME`). They include users, password hashes, migrations and the audio index.
+  They stay on this machine until you remove them. Copy important backups off-host.
+- Audio files live in R2. Browser progress, signing keys and configuration live outside
+  Postgres. Keep `config.env` and `dev-secrets.env` when moving the installation.
 
 ## Configuration
 
@@ -83,7 +101,7 @@ Three layers, later wins:
    from `config.env.example`.
 3. The environment `pnpm dev` inherits — `APP_API_PORT=4020 pnpm dev` just works.
 
-The runner generates a Postgres password, signing keys, a reset key and fixture passwords once in
+The runner generates a Postgres password and signing keys once in
 `tools/scripts/tts/dev-secrets.env` (gitignored, mode 0600). Exported values and
 `config.env` override these defaults. For an existing Postgres volume, set `DB_PASSWORD` or `PGPASSWORD` to its current password.
 For bare backend runs, export the generated keys and the matching `DATABASE_URL` first.
@@ -107,10 +125,10 @@ pnpm dev --no-web        # in one terminal
 pnpm api-test            # in another
 ```
 
-The tests reset the database through `api-test-helper`, so they will clear
-the users in the dev database. The runner passes the reset key and fixture passwords to the
-suite. Ordinary migrations create no test accounts. Keep the helper, Postgres and Chrome
-debugger on private interfaces. Route public HTTPS only to the frontend and app API.
+The local runner starts a temporary API and reset helper on private loopback ports.
+They use fresh credentials, mock speech and a disposable database in the same Postgres
+container. The runner removes it on exit. The app keeps its database and ports.
+Only expose the frontend and app API through HTTPS.
 
 ## Containers and Kubernetes
 
@@ -121,7 +139,7 @@ at runtime. Apply database migrations before starting the API.
 ## Troubleshooting
 
 **"Port N is already in use"** — something else holds the port. Either stop it or
-override the port (`APP_API_PORT`, `API_TEST_HELPER_PORT`,
+override the port (`APP_API_PORT`,
 `VITE_LEARN_FRONTEND_PORT`, `DB_PORT`) in `config.env`.
 
 **A code change isn't showing up** — the API is still running the old binary.
@@ -131,5 +149,5 @@ Run `pnpm dev:status`; it flags a process older than its binary. Then
 **Audio is silent / missing** — that is the TTS cache, not the runner. See
 [TTS.md](./TTS.md).
 
-**Postgres won't start** — `docker logs learn-dev-postgres`. To start over:
-`node tools/scripts/dev.mjs --clean && pnpm dev`.
+**Postgres won't start** — check `docker logs learn-dev-postgres` in the configured Docker context.
+Keep the data volume until you have verified a backup.

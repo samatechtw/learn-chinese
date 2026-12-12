@@ -28,7 +28,7 @@ pnpm i
 #### Run
 
 ```bash
-# Postgres (docker), learn-api, api-test-helper and the static frontend
+# Postgres (docker), learn-api and the static frontend
 pnpm dev
 
 # After editing Rust: compile and wait for the API to serve the new binary
