@@ -1,8 +1,8 @@
-use chrono::{DateTime, Utc};
 use std::{
     borrow::Cow,
     fmt::{self, Display},
 };
+use time::OffsetDateTime;
 use tracing::span;
 use tracing_core::{
     field::{self, Field},
@@ -129,8 +129,15 @@ where
         let meta = event.metadata();
         write!(&mut writer, "  ")?;
 
-        let now: DateTime<Utc> = Utc::now();
-        write!(writer, "{}", now.format("%Y-%m-%d %H:%M:%S%.3f"))?;
+        let now = OffsetDateTime::now_utc();
+        write!(
+            writer,
+            "{}",
+            now.format(time::macros::format_description!(
+                "[year]-[month]-[day] [hour]:[minute]:[second].[subsecond digits:3]"
+            ))
+            .map_err(|_| fmt::Error)?
+        )?;
 
         let style = if writer.has_ansi_escapes() {
             Logger::style_for(meta.level())

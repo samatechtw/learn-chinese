@@ -11,7 +11,7 @@ path = "src/lib.rs"
 
 [dependencies]
 bigdecimal = { workspace = true }
-chrono = { workspace = true }
+time = { workspace = true }
 lazy_static = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }

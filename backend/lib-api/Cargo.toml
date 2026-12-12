@@ -16,7 +16,7 @@ axum = { workspace = true }
 axum-extra = { workspace = true }
 axum-macros = { workspace = true }
 bigdecimal = { workspace = true }
-chrono = { workspace = true }
+time = { workspace = true }
 lazy_static = { workspace = true }
 jsonwebtoken = { workspace = true }
 reqwest = { workspace = true }

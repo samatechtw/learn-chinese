@@ -37,7 +37,7 @@ pub async fn reset_password(
             sub: user.id,
             updated_at: user.updated_at,
             purpose: ResetPurpose::PasswordReset,
-            exp: (chrono::Utc::now() + chrono::Duration::minutes(30)).timestamp(),
+            exp: (time::OffsetDateTime::now_utc() + time::Duration::minutes(30)).unix_timestamp(),
         };
         let key = jsonwebtoken::EncodingKey::from_base64_secret(&context.config.app_auth_secret)
             .map_err(|_| ApiError::internal_error())?;

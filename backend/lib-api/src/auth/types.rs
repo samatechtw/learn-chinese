@@ -19,7 +19,8 @@ pub struct JwtClaims {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResetClaims {
-    pub updated_at: chrono::DateTime<chrono::Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub updated_at: time::OffsetDateTime,
     pub sub: Uuid,
     pub purpose: ResetPurpose,
     pub exp: i64,

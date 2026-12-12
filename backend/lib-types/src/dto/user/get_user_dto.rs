@@ -1,5 +1,5 @@
-use chrono::{DateTime, Utc};
 use serde::Serialize;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::{
@@ -18,8 +18,10 @@ pub struct GetUserResponse {
     pub user_type: UserType,
     pub user_status: UserStatus,
     pub email_confirmed: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    pub updated_at: OffsetDateTime,
 }
 
 pub fn to_api_response(user_entity: UserEntity) -> GetUserResponse {

@@ -1,6 +1,6 @@
-use chrono::{Duration, Utc};
 use jsonwebtoken::{EncodingKey, Header};
 use lib_types::shared::user::UserType;
+use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::error::api_error::ApiError;
@@ -14,11 +14,11 @@ pub fn generate_jwt(
     ttl: i64,
     secret: &str,
 ) -> Result<UserToken, ApiError> {
-    let now = Utc::now();
+    let now = OffsetDateTime::now_utc();
     let mut token_details = UserToken {
         user_id,
         user_type,
-        expires_in: Some((now + Duration::minutes(ttl)).timestamp()),
+        expires_in: Some((now + Duration::minutes(ttl)).unix_timestamp()),
         token: None,
     };
 
@@ -52,7 +52,7 @@ pub fn generate_confirm_token(
     let claims = ConfirmClaims {
         email: email.to_owned(),
         sub: user_id.to_string(),
-        exp: (Utc::now() + Duration::minutes(ttl)).timestamp(),
+        exp: (OffsetDateTime::now_utc() + Duration::minutes(ttl)).unix_timestamp(),
     };
 
     let token = jsonwebtoken::encode(&Header::default(), &claims, key)

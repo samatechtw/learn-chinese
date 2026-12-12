@@ -39,15 +39,15 @@ runs:
         printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=postgres://postgres:%s@postgresql:5432/\n' \
           "$pg_password" "$pg_password" > "$work/db"
         kubectl create secret generic db-test-credentials --from-env-file="$work/db"
+        umask 077
         for key in APP_AUTH_SECRET CONFIRM_SHARED_SECRET API_TEST_RESET_KEY API_TEST_ADMIN_PASSWORD API_TEST_USER_PASSWORD; do
           value=$(openssl rand -base64 32)
-          echo "::add-mask::$value"
-          export "$key=$value"
-          echo "$key=$value" >> "$GITHUB_ENV"
-        done
-        env | grep -E '^(APP_AUTH_SECRET|CONFIRM_SHARED_SECRET)=' > "$work/api"
+          echo "::add-mask::$value" >&2
+          echo "$key=$value"
+        done > "$RUNNER_TEMP/learn-test.env"
+        grep -E '^(APP_AUTH_SECRET|CONFIRM_SHARED_SECRET)=' "$RUNNER_TEMP/learn-test.env" > "$work/api"
         kubectl create secret generic api-test-secrets --from-env-file="$work/api"
-        env | grep -E '^API_TEST_(RESET_KEY|ADMIN_PASSWORD|USER_PASSWORD)=' > "$work/helper"
+        grep -E '^API_TEST_(RESET_KEY|ADMIN_PASSWORD|USER_PASSWORD)=' "$RUNNER_TEMP/learn-test.env" > "$work/helper"
         kubectl create secret generic helper-test-secrets --from-env-file="$work/helper"
         kubectl apply -f ${{env.K8S_DIR}}/shared
         kubectl apply -f ${{env.K8S_DIR}}/db

@@ -1,10 +1,10 @@
-FROM node:26.14.0-trixie
+FROM node:26.15.0-trixie
 
 ARG TZ
 ENV TZ="$TZ"
 
-ARG CLAUDE_CODE_VERSION=2.1.337
-ARG CODEX_VERSION=0.174.0
+ARG CLAUDE_CODE_VERSION=2.1.346
+ARG CODEX_VERSION=0.177.3
 
 # Install basic development tools and iptables/ipset
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -85,7 +85,7 @@ RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
 RUN npm i -g @openai/codex@${CODEX_VERSION}
 
 # Install PNPM
-RUN npm install -g pnpm@12.26.0
+RUN npm install -g pnpm@12.29.0
 
 # Copy and set up firewall script
 COPY init-firewall.sh /usr/local/bin/

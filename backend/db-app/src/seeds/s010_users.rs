@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use chrono::Utc;
 use lib_api::db::db_error::DbError;
 use lib_api::db::password::hash;
 use lib_types::{
@@ -8,6 +7,7 @@ use lib_types::{
     shared::user::{UserStatus, UserType},
 };
 use sqlx::PgPool;
+use time::OffsetDateTime;
 use tokio::sync::OnceCell;
 use uuid::Uuid;
 
@@ -46,8 +46,8 @@ pub async fn seed(db: &PgPool, admin_password: &str, user_password: &str) -> Res
             location: "Hong Kong".into(),
             email: "admin1@samatech.tw".into(),
             password_hash: admin_password_hash,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
             user_type: UserType::Admin,
             user_status: UserStatus::Active,
             email_confirmed: true,
@@ -60,8 +60,8 @@ pub async fn seed(db: &PgPool, admin_password: &str, user_password: &str) -> Res
             location: "Japan".into(),
             email: "user1@samatech.tw".into(),
             password_hash: user1_password_hash,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
             user_type: UserType::User,
             user_status: UserStatus::Active,
             email_confirmed: true,
@@ -74,8 +74,8 @@ pub async fn seed(db: &PgPool, admin_password: &str, user_password: &str) -> Res
             location: "California".into(),
             email: "user2@samatech.tw".into(),
             password_hash: user2_password_hash,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
             user_type: UserType::User,
             user_status: UserStatus::Blocked,
             email_confirmed: true,
@@ -88,8 +88,8 @@ pub async fn seed(db: &PgPool, admin_password: &str, user_password: &str) -> Res
             location: "Europe".into(),
             email: "user3@samatech.tw".into(),
             password_hash: user3_password_hash,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
             user_type: UserType::User,
             user_status: UserStatus::Active,
             email_confirmed: false,
