@@ -62,6 +62,7 @@ pub fn api_router(context: &ApiContext) -> Router<ApiContext> {
         )
         .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
         .route("/word-lists/builtins", get(word_lists::builtins))
+        .route("/word-lists/builtins/{name}", get(word_lists::read_builtin))
         .route(
             "/word-lists",
             get(word_lists::index)

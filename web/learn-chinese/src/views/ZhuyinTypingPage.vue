@@ -145,15 +145,20 @@ const picked = ref(new Set<string>())
 const listHint = computed(() => {
   const list = selected.value
   if (!list) return
-  return ts(list.words ? 'lists.builtin' : list.public ? 'lists.shared' : 'lists.private')
+  return ts(
+    list.builtin ? 'lists.builtin' : list.public ? 'lists.shared' : 'lists.private',
+  )
 })
 const saving = ref(false)
 const error = ref('')
 const groups = computed(() =>
   [
-    { label: ts('lists.builtin')!, items: lists.value.filter((l) => l.words) },
+    { label: ts('lists.builtin')!, items: lists.value.filter((l) => l.builtin) },
     { label: ts('lists.mine')!, items: lists.value.filter((l) => l.mine) },
-    { label: ts('lists.others')!, items: lists.value.filter((l) => !l.mine && !l.words) },
+    {
+      label: ts('lists.others')!,
+      items: lists.value.filter((l) => !l.mine && !l.builtin),
+    },
   ].filter((g) => g.items.length),
 )
 let revision = 0
@@ -164,7 +169,7 @@ async function load(id = store.typing.typingOptions.value.listId) {
   words.value = []
   selected.value = undefined
   try {
-    const { data } = await rootApi.request<WordList[]>({
+    const { data } = await rootApi.request<Pick<ListSummary, 'name' | 'count'>[]>({
       url: api + '/builtins',
       method: 'GET',
     })
@@ -173,7 +178,8 @@ async function load(id = store.typing.typingOptions.value.listId) {
       ...l,
       id: l.name,
       mine: false,
-      count: l.words.length,
+      public: true,
+      builtin: true,
     }))
     if (loggedIn.value) {
       try {
@@ -203,7 +209,13 @@ function selectList(item: ListSummary) {
   void choose(item)
 }
 async function readList(item: ListSummary) {
-  if (item.words) return item.words
+  if (item.builtin) {
+    const { data } = await rootApi.request<Word[]>({
+      url: api + '/builtins/' + encodeURIComponent(item.id),
+      method: 'GET',
+    })
+    return data
+  }
   const { data } = await rootApi.authRequest<Word[]>({
     url: api + '/' + item.id,
     method: 'GET',
@@ -280,7 +292,7 @@ async function save(list?: WordList) {
     if (request !== revision) return
     store.typing.clearTyping()
     await router.replace({ query: { lists: 'open' } })
-    await load(list ? data : 'HSK 1')
+    await load(list ? data : '')
   } catch {
     if (request === revision) error.value = ts('lists.save_error')!
   } finally {

@@ -1,21 +1,34 @@
 <template>
-  <div class="select">
+  <div ref="trigger" class="select">
+    <input
+      v-show="open"
+      ref="search"
+      v-model="query"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      :aria-label="label"
+      :placeholder="ts('lists.search')"
+      :aria-expanded="open"
+      :aria-controls="id"
+      :aria-activedescendant="active ? optionId(active) : undefined"
+      @keydown.stop="onKey"
+      @blur="close"
+    />
     <button
-      ref="trigger"
+      v-show="!open"
       type="button"
       role="combobox"
       :aria-label="label"
       :aria-expanded="open"
       :aria-controls="open ? id : undefined"
-      :aria-activedescendant="open ? optionId(active) : undefined"
       :disabled="!items.length"
-      @click="toggle"
+      @click="show"
       @keydown.stop="onKey"
-      @blur="open = false"
     >
       <span>{{ selected?.name ?? label }}</span>
       <small v-if="selected">
-        <span v-if="hint && !open" class="hint">{{ hint }}</span>
+        <span v-if="hint" class="hint">{{ hint }}</span>
         {{ selected.count }}
       </small>
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -38,8 +51,11 @@
       :style="floatingStyles"
       @mousedown.prevent
     >
+      <div v-if="!items.length" class="label" role="status">
+        {{ ts('lists.no_matches') }}
+      </div>
       <div
-        v-for="group in groups"
+        v-for="group in filtered"
         :key="group.label"
         role="group"
         :aria-label="group.label"
@@ -65,7 +81,8 @@
 
 <script setup lang="ts" generic="T extends { id: string; name: string; count: number }">
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/vue'
-import { computed, ref, useId, watch } from 'vue'
+import { ts } from '@frontend/i18n'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 
 const { groups, selected } = defineProps<{
   groups: { label: string; items: T[] }[]
@@ -74,10 +91,22 @@ const { groups, selected } = defineProps<{
   label: string
 }>()
 const emit = defineEmits<{ select: [item: T] }>()
-const items = computed(() => groups.flatMap((group) => group.items))
+const query = ref('')
+const filtered = computed(() => {
+  const text = query.value.trim().toLowerCase()
+  if (!text) return groups
+  return groups
+    .map(({ label, items }) => ({
+      label,
+      items: items.filter((item) => item.name.toLowerCase().includes(text)),
+    }))
+    .filter((group) => group.items.length)
+})
+const items = computed(() => filtered.value.flatMap((group) => group.items))
 const id = useId()
 const optionId = (value: string) => id + '-' + encodeURIComponent(value)
-const trigger = ref<HTMLButtonElement>()
+const trigger = ref<HTMLElement>()
+const search = ref<HTMLInputElement>()
 const menu = ref<HTMLElement>()
 const active = ref('')
 const open = ref(false)
@@ -113,35 +142,44 @@ function reveal() {
 watch(isPositioned, (ready) => {
   if (ready) reveal()
 })
-function toggle() {
-  trigger.value?.focus()
+watch(query, () => {
+  active.value = items.value[0]?.id ?? ''
+  if (menu.value) menu.value.scrollTop = 0
+})
+function show() {
   active.value = selected?.id ?? items.value[0].id
-  if (open.value) close()
-  else open.value = true
+  open.value = true
+  nextTick(() => search.value?.focus())
 }
 function close() {
   open.value = false
-  trigger.value?.blur()
+  query.value = ''
 }
 function pick(item: T) {
   close()
   if (item.id !== selected?.id) emit('select', item)
 }
 function onKey(event: KeyboardEvent) {
+  if (event.isComposing) return
   const key = event.key
-  if (key === 'Escape') {
+  if (open.value && key === 'Escape') {
+    event.preventDefault()
     close()
     return
   }
   if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(key)) return
+  if (open.value && (key === ' ' || (query.value && ['Home', 'End'].includes(key))))
+    return
   event.preventDefault()
   const options = items.value
-  const index = options.findIndex((item) => item.id === active.value)
+  if (!options.length) return
   if (!open.value) {
-    toggle()
+    show()
     if (key !== 'Home' && key !== 'End') return
-  } else if (key === 'Enter' || key === ' ') {
-    pick(options[index])
+  }
+  const index = options.findIndex((item) => item.id === active.value)
+  if (key === 'Enter' || key === ' ') {
+    if (index >= 0) pick(options[index])
     return
   }
   const last = options.length - 1
@@ -159,6 +197,9 @@ function onKey(event: KeyboardEvent) {
   container-type: inline-size;
   min-width: 0;
   position: relative;
+}
+input {
+  width: 100%;
 }
 button,
 [role='option'] {

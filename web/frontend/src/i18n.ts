@@ -76,6 +76,7 @@ const fallback: I18nObject = {
     name: 'List name',
     paste: 'Add a word or phrase, or paste one per line',
     input: 'Words or phrases to add',
+    search: 'Search lists',
     find: 'Search Chinese, Pinyin or English',
     meaning: 'Meaning',
     add: 'Add entries',

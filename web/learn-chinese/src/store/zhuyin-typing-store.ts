@@ -105,7 +105,7 @@ export const zhuyinTypingModule = useModule<
     typingPlays: 0,
     typingOptions: {
       hideKeyboard: false,
-      listId: 'HSK 1',
+      listId: '',
       order: 'random',
       count: 'all',
       hint: 5,

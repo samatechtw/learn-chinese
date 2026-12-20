@@ -20,7 +20,7 @@ export interface ListSummary {
   public: boolean
   mine: boolean
   count: number
-  words?: Word[]
+  builtin?: boolean
 }
 
 export function validWord({ word, reading, meaning }: Word) {
@@ -84,8 +84,8 @@ export function collectWords(entries: Word[], current: Word[]) {
     seen.add(word)
     return true
   })
-  if (current.length + added.length > 2000)
-    throw new Error('Lists can hold up to 2,000 entries.')
+  if (current.length + added.length > 3000)
+    throw new Error('Lists can hold up to 3,000 entries.')
   return { added, duplicates: entries.length - added.length }
 }
 

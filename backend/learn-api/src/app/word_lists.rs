@@ -35,9 +35,32 @@ pub struct Summary {
     count: i32,
 }
 
-pub async fn builtins() -> Json<&'static [List]> {
-    static LISTS: LazyLock<Vec<List>> = LazyLock::new(builtin_lists);
-    Json(&LISTS)
+static BUILTINS: LazyLock<Vec<List>> = LazyLock::new(builtin_lists);
+
+#[derive(Serialize)]
+pub struct BuiltinSummary {
+    name: &'static str,
+    count: usize,
+}
+
+pub async fn builtins() -> Json<Vec<BuiltinSummary>> {
+    Json(
+        BUILTINS
+            .iter()
+            .map(|list| BuiltinSummary {
+                name: &list.name,
+                count: list.words.len(),
+            })
+            .collect(),
+    )
+}
+
+pub async fn read_builtin(Path(name): Path<String>) -> Result<Json<&'static [Word]>, ApiError> {
+    let list = BUILTINS
+        .iter()
+        .find(|list| list.name == name)
+        .ok_or_else(ApiError::not_found)?;
+    Ok(Json(&list.words))
 }
 
 fn builtin_lists() -> Vec<List> {
@@ -66,19 +89,60 @@ fn builtin_lists() -> Vec<List> {
             .map(|key| words.iter().find(|w| w.word == key).unwrap().clone())
             .collect(),
     };
+    let tocfl = |name: &str, data: &str| List {
+        name: name.into(),
+        public: true,
+        words: serde_json::from_str(data).expect("Invalid TOCFL vocabulary"),
+    };
     vec![
-        List {
-            name: "HSK 1".into(),
-            public: true,
-            words: words.clone(),
-        },
+        tocfl(
+            "TOCFL Novice 1",
+            include_str!("../../data/tocfl-novice-1.json"),
+        ),
+        tocfl(
+            "TOCFL Novice 2",
+            include_str!("../../data/tocfl-novice-2.json"),
+        ),
+        tocfl(
+            "TOCFL Level 1",
+            include_str!("../../data/tocfl-level-1.json"),
+        ),
+        tocfl(
+            "TOCFL Level 2",
+            include_str!("../../data/tocfl-level-2.json"),
+        ),
+        tocfl(
+            "TOCFL Level 3",
+            include_str!("../../data/tocfl-level-3.json"),
+        ),
+        tocfl(
+            "TOCFL Level 4",
+            include_str!("../../data/tocfl-level-4.json"),
+        ),
+        tocfl(
+            "TOCFL Level 5",
+            include_str!("../../data/tocfl-level-5.json"),
+        ),
         group("Numbers", "一 二 三 四 五 六 七 八 九 十"),
         group("Food & drink", "茶 水 米飯 菜 蘋果 水果 吃 喝 杯子 飯店"),
         group(
             "Family & friends",
             "爸爸 媽媽 女兒 兒子 朋友 同學 老師 我們 他 她",
         ),
+        List {
+            name: "HSK 1".into(),
+            public: true,
+            words,
+        },
     ]
+}
+
+#[test]
+fn builtins_can_be_copied() {
+    for list in BUILTINS.iter() {
+        assert!(validate(list).is_ok(), "Invalid list {}", list.name);
+        assert!(list.words.iter().all(|w| !w.meaning.is_empty()));
+    }
 }
 
 fn owner(user: RequestUser) -> Result<Uuid, ApiError> {
@@ -94,7 +158,7 @@ fn validate(list: &List) -> Result<(), ApiError> {
     let mut seen = HashSet::new();
     if list.name.trim().is_empty()
         || list.name.chars().count() > 80
-        || !(1..=2000).contains(&list.words.len())
+        || !(1..=3000).contains(&list.words.len())
     {
         return Err(ApiError::bad_request());
     }

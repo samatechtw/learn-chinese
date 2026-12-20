@@ -56,5 +56,5 @@ test('preserves existing entries and source order when appending', () => {
   const entries = [water, tea]
   expect(collectWords(entries, [tea])).toEqual({ added: [water], duplicates: 1 })
   expect(collectWords(entries, [])).toEqual({ added: entries, duplicates: 0 })
-  expect(() => collectWords(entries, Array(2000).fill(tea))).toThrow('2,000')
+  expect(() => collectWords(entries, Array(3000).fill(tea))).toThrow('3,000')
 })
