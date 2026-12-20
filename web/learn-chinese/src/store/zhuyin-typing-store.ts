@@ -1,4 +1,4 @@
-import { IBasicCardStats, KeyType } from '@frontend/types'
+import { IBasicCardStats } from '@frontend/types'
 import {
   IZhuyinTypingRecord,
   IZhuyinTypingState,
@@ -6,7 +6,6 @@ import {
   IZhuyinTypingHighScore,
   IZhuyinTypingOptions,
 } from '@learn-chinese/types'
-import { hsk1, ICharacterSetName } from '@learn-chinese/util/characters'
 import { LocalStoragePlugin, useModule } from '@samatech/vue-store'
 
 export interface IZhuyinTypingStoreState {
@@ -21,7 +20,7 @@ export interface IZhuyinTypingStoreState {
 const defaultTyping = (): IZhuyinTypingState => {
   return {
     index: 0,
-    characters: Object.keys(hsk1) as KeyType[],
+    characters: [],
     incorrect: [],
     questionMistakes: 0,
     score: 0,
@@ -42,9 +41,6 @@ const getters = (state: IZhuyinTypingStoreState) => ({
     difficulty: state.typingDifficulty,
     plays: state.typingPlays,
   }),
-  sets: (): ICharacterSetName[] => {
-    return state.typingOptions.sets || ['hsk1']
-  },
 })
 
 const mutations = (state: IZhuyinTypingStoreState) => ({
@@ -100,7 +96,7 @@ export const zhuyinTypingModule = useModule<
   ReturnType<typeof mutations>
 >({
   name: 'zhuyin-typing-store',
-  version: 11,
+  version: 12,
   stateInit: () => ({
     cardStats: {},
     state: null,
@@ -109,7 +105,7 @@ export const zhuyinTypingModule = useModule<
     typingPlays: 0,
     typingOptions: {
       hideKeyboard: false,
-      sets: ['hsk1'],
+      listId: 'HSK 1',
       order: 'random',
       count: 'all',
       hint: 5,

@@ -33,6 +33,8 @@ const mutations = (state: IAuthState) => ({
   },
   logOut(): void {
     state.token = null
+    state.expiry = null
+    state.userId = undefined
   },
 })
 

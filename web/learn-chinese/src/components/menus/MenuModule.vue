@@ -206,7 +206,7 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
   }
 }
 .menu-module {
-  padding-top: 88px;
+  padding-top: calc($header-height + 12px);
   padding-bottom: 120px;
 }
 .module-hero {
@@ -445,7 +445,7 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 }
 @media (max-width: 540px) {
   .menu-module {
-    padding-top: 80px;
+    padding-top: calc($header-height + 8px);
     padding-bottom: 100px;
   }
   .module-hero {

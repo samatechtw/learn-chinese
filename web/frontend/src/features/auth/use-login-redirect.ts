@@ -4,9 +4,18 @@ import {
   LocationQuery,
   RouteLocation,
   RouteLocationRaw,
+  type RouteLocationNormalizedLoaded,
   useRoute,
   useRouter,
 } from 'vue-router'
+
+export function authLink(name: 'Login' | 'SignUp', route: RouteLocationNormalizedLoaded) {
+  // Keep one-time codes out of return URLs.
+  if (route.name === 'ResetPassword' || route.name === 'ConfirmEmail') return { name }
+  const from =
+    route.name === 'Login' || route.name === 'SignUp' ? route.query.from : route.fullPath
+  return { name, query: { from } }
+}
 
 export interface UseLoginRedirectOptions {
   defaultRedirect?: string
@@ -66,7 +75,7 @@ export const useLoginRedirect = (
     const from = route.query.from as string | undefined
     if (typeof from === 'string') {
       try {
-        return atob(from)
+        return from.startsWith('/') ? from : atob(from)
       } catch {
         return null
       }
@@ -82,14 +91,15 @@ export const useLoginRedirect = (
     if (redirect) {
       try {
         const destination: RouteLocationRaw = redirect.startsWith('/')
-          ? { path: redirect }
+          ? redirect
           : JSON.parse(redirect)
         const resolved = router.resolve(destination)
         const url = new URL(resolved.href, window.location.origin)
         if (
           url.origin === window.location.origin &&
           resolved.matched.length &&
-          resolved.name !== 'Login'
+          resolved.name !== 'Login' &&
+          resolved.name !== 'SignUp'
         ) {
           return router.push(resolved.fullPath)
         }

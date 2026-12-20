@@ -7,19 +7,12 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from 'vue'
 import { AppHeader, AppFooter } from '@frontend/components/nav'
-import { getUser, loggedIn, useLoginRedirect } from '@frontend/features'
+import { useLoginRedirect } from '@frontend/features'
 
 const { watchAuthRedirect } = useLoginRedirect()
 
 watchAuthRedirect()
-
-onMounted(async () => {
-  if (loggedIn.value) {
-    await getUser()
-  }
-})
 </script>
 
 <style lang="postcss">

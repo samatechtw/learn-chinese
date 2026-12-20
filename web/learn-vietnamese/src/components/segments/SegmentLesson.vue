@@ -257,7 +257,7 @@ watch(
 .segment-page {
   min-height: calc(100vh - $header-height);
   /* Keep horizontal padding from .container so content doesn't touch screen edges */
-  padding-top: 96px;
+  padding-top: calc($header-height + 16px);
   padding-bottom: 140px;
   align-items: stretch;
 }
@@ -487,7 +487,7 @@ watch(
 }
 @media (max-width: 720px) {
   .segment-page {
-    padding-top: 88px;
+    padding-top: calc($header-height + 12px);
     padding-bottom: 120px;
   }
   .hero-title {

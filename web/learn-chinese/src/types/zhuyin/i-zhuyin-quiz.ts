@@ -5,7 +5,7 @@ export type QuizOrder = 'random' | 'difficult'
 export type ZhuyinQuizCount = 'all' | '5' | '10' | '15' | '20' | '30'
 
 export interface IZhuyinQuizOptions {
-  // If true, show zhuyin and type pinyin
+  // If true, show Zhuyin and select the matching Pinyin key
   reverse: boolean
   hideKeyboard: boolean
   order: QuizOrder

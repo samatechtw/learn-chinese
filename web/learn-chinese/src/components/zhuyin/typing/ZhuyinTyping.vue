@@ -1,81 +1,82 @@
 <template>
-  <div class="zhuyin-typing-wrap">
-    <div class="zhuyin-typing container f-col">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', { name: 'ZhuyinTyping', label: ts('typing') })
-        "
-      />
-      <h1 class="hero-title">
-        {{ ts('zhuyin.practice') }}
-      </h1>
-      <div class="progress-wrap">
-        <div>{{ ts('progress') }}</div>
-        <div class="progress">
-          {{ `${index} / ${characters.length}` }}
+  <div class="zhuyin-typing f-col">
+    <div class="progress-wrap">
+      <div>{{ ts('progress') }}</div>
+      <div class="progress">
+        {{ `${index} / ${characters.length}` }}
+      </div>
+      <div class="score-wrap" :class="{ active: !!scoreAdd }">
+        <div class="score-label">
+          {{ ts('score') }}
         </div>
-        <div class="score-wrap" :class="{ active: !!scoreAdd }">
-          <div class="score-label">
-            {{ ts('score') }}
-          </div>
-          <div class="score">
-            {{ prevScore ?? store.typing.state.value?.score ?? 0 }}
-          </div>
-          <div class="score-add">
-            {{ `+${scoreAdd}` }}
-          </div>
+        <div class="score">
+          {{ prevScore ?? store.typing.state.value?.score ?? 0 }}
+        </div>
+        <div class="score-add">
+          {{ `+${scoreAdd}` }}
         </div>
       </div>
-      <div class="card-wrap f-center-col" @click="checkInactive">
-        <Transition name="fade" mode="out-in">
-          <div v-if="questionState === 'init'" class="card">
-            <div class="card-title">
-              {{ ts('start_quiz') }}
-            </div>
-            <div class="card-text">
-              {{ ts('continue') }}
-            </div>
-          </div>
-          <ZhuyinTypingActive
-            v-else-if="questionState === 'active'"
-            :entry="entry"
-            :card="card"
-            :hint="hint"
-            class="card"
-            @showHint="showHint"
-          />
-          <ZhuyinTypingCorrect
-            v-else-if="questionState === 'correct'"
-            :entry="entry.map((e) => e.s).join('')"
-            :card="card"
-            class="card"
-          />
-        </Transition>
-      </div>
-      <ZhuyinTypingOptions />
-      <ZhuyinKeyboard
-        v-if="!store.zhuyin.quizOptions.value.hideKeyboard"
-        class="quiz-keyboard"
-        :showPinyin="cheating"
-        @press="keyPress"
-      />
     </div>
+    <div class="card-wrap f-center-col" @click="checkInactive()">
+      <Transition name="fade" mode="out-in">
+        <div v-if="questionState === 'init'" class="card">
+          <div class="card-title">
+            {{ ts('start_quiz') }}
+          </div>
+          <div class="card-text">
+            {{ ts('continue') }}
+          </div>
+          <label class="order" @click.stop>
+            <input
+              type="checkbox"
+              :checked="store.typing.typingOptions.value.order === 'list'"
+              @change="toggleOrder"
+              @keydown.space.stop
+            />
+            {{ ts('lists.in_order') }}
+          </label>
+        </div>
+        <div v-else-if="questionState === 'complete'" class="card">
+          <div class="card-title">{{ ts('quiz_complete') }}</div>
+          <button @click.stop="restartQuiz">{{ ts('restart') }}</button>
+        </div>
+        <ZhuyinTypingActive
+          v-else-if="questionState === 'active'"
+          :entry="entry"
+          :card="card"
+          :hint="hint"
+          class="card"
+          @showHint="showHint"
+        />
+        <ZhuyinTypingCorrect
+          v-else-if="questionState === 'correct'"
+          :entry="entry.map((e) => e.s).join('')"
+          :card="card"
+          class="card"
+        />
+      </Transition>
+    </div>
+    <ZhuyinTypingOptions />
+    <ZhuyinKeyboard
+      v-show="!store.typing.typingOptions.value.hideKeyboard"
+      class="quiz-keyboard"
+      :showPinyin="cheating"
+      @press="keyPress"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { shuffleArray } from '@frontend/util/misc'
-import { PageNav } from '@frontend/components/widgets'
+import type { Word } from '@learn-chinese/util/word-lists'
 import { ITypingEntry, Keys, KeyType } from '@frontend/types'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { useScoreAnimate } from '@frontend/util/ui'
 import { store } from '@learn-chinese/store'
 import { ZhuyinKeyboard } from '@learn-chinese/components/widgets'
-import { characterSets } from '@learn-chinese/util/characters'
-import { zhuyinSymbols } from '@learn-chinese/util/zhuyin'
-import { ITypingQuestion, ICharacterSet, IZhuyinTypingState } from '@learn-chinese/types'
+import { zhuyinSymbols, zhuyinToPinyin } from '@learn-chinese/util/zhuyin'
+import { ITypingQuestion, IZhuyinTypingState } from '@learn-chinese/types'
 import ZhuyinTypingOptions from './ZhuyinTypingOptions.vue'
 import ZhuyinTypingActive from './ZhuyinTypingActive.vue'
 import ZhuyinTypingCorrect from './ZhuyinTypingCorrect.vue'
@@ -99,13 +100,10 @@ const index = computed(() => {
   return store.typing.state.value?.index ?? 0
 })
 
-const characterData = computed<ICharacterSet>(() => {
-  const sets = store.typing.typingOptions.value.sets ?? ['hsk1']
-  return Object.assign({}, ...sets.map((s) => characterSets[s]))
-})
-
-const characters = computed<string[]>(() => {
-  return store.typing.state.value?.characters ?? Object.keys(characterData.value)
+const props = defineProps<{ words: Word[] }>()
+const characterData = computed(() => new Map(props.words.map((w) => [w.word, w])))
+const characters = computed<readonly string[]>(() => {
+  return store.typing.state.value?.characters ?? [...characterData.value.keys()]
 })
 
 const currentChar = computed<string>(() => {
@@ -115,12 +113,12 @@ const currentChar = computed<string>(() => {
 })
 
 const card = computed<ITypingQuestion>(() => {
-  const info = characterData.value[currentChar.value]
+  const info = characterData.value.get(currentChar.value)!
   return {
     question: currentChar.value,
-    answer: info.z.replaceAll(' ', '').replaceAll('˙', ''),
-    pinyin: info.p,
-    audio: info.audio,
+    answer: info.reading.replaceAll(' ', '').replaceAll('˙', ''),
+    audio: undefined,
+    pinyin: zhuyinToPinyin(info.reading),
   }
 })
 
@@ -135,6 +133,7 @@ const showHint = (show: boolean) => {
 }
 
 const startQuestion = () => {
+  hint.value = undefined
   entry.value = []
   const now = Date.now()
   const state: Partial<IZhuyinTypingState> = {
@@ -174,32 +173,15 @@ const recordCorrect = () => {
   })
 }
 
-// Returns true if there is no active question
-// Starts question if inactive and not complete.
-// Completes session if inactive and last question has been answered.
-// If the current question was incorrect, the answer must be entered to continue.
 const checkInactive = (char?: string): boolean => {
-  const isLast = index.value >= characters.value.length - 1
-
-  if (char === 'Meta' || char === 'Tab' || questionState.value === 'complete') {
-    return true
-  } else if (questionState.value !== 'active' && isLast) {
-    // Finish the quiz if the answer was correct or the right key is pressed
-    if (questionState.value === 'correct' || char === currentChar.value) {
-      store.typing.typingComplete()
-    }
-    return true
-  } else if (questionState.value === 'correct' || questionState.value === 'init') {
+  if (char === 'Meta' || char === 'Tab') return true
+  if (questionState.value === 'active') return false
+  if (questionState.value === 'correct' && index.value === characters.value.length - 1) {
+    store.typing.typingComplete()
+  } else if (questionState.value !== 'complete') {
     startQuestion()
-    return true
-  } else if (questionState.value === 'incorrect') {
-    // Must enter the correct key to continue after a wrong answer
-    if (char === currentChar.value) {
-      startQuestion()
-    }
-    return true
   }
-  return false
+  return true
 }
 
 const hasError = () => {
@@ -222,7 +204,16 @@ const keyPress = (char: string, event?: KeyboardEvent) => {
     }
     return
   }
-  if (event?.metaKey || checkInactive(char)) {
+  if (
+    event?.metaKey ||
+    event?.ctrlKey ||
+    event?.altKey ||
+    event?.isComposing ||
+    (event?.target instanceof Element &&
+      event.target.closest('button') &&
+      ['Enter', ' '].includes(char)) ||
+    checkInactive(char)
+  ) {
     return
   }
   const symbol = zhuyinSymbols[char as KeyType]
@@ -250,12 +241,19 @@ const keyPress = (char: string, event?: KeyboardEvent) => {
   }
 }
 
+function toggleOrder(event: Event) {
+  const checkbox = event.target as HTMLInputElement
+  store.typing.setTypingOptions({ order: checkbox.checked ? 'list' : 'random' })
+  checkbox.blur()
+  restartQuiz()
+}
+
 const restartQuiz = () => {
   const order = store.typing.typingOptions.value.order
-  let chars = characters.value
+  let chars = [...characterData.value.keys()]
   if (order === 'random') {
     chars = shuffleArray(chars)
-  } else {
+  } else if (order === 'difficult') {
     const d = store.typing.typingDifficulty.value
     chars = chars.sort((a, b) => (d[a] ?? 0) - (d[b] ?? 0))
   }
@@ -284,27 +282,46 @@ onMounted(() => {
   if (questionState.value === 'correct') {
     ;[...card.value.answer].forEach((s) => entry.value.push({ s, correct: true }))
   }
-  console.log(card.value, entry.value)
 })
 </script>
 
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
-.zhuyin-typing-wrap {
-  background: $color4;
-}
-.hero-title {
-  @mixin title 32px;
-  margin: 16px 0 0 0;
-}
 .zhuyin-typing {
-  min-height: calc(100vh - $header-height);
-  padding: 140px 0 160px;
+  width: 100%;
   align-items: center;
 }
+.card-wrap {
+  min-height: 240px;
+  max-width: 540px;
+  background: white;
+  border: 1px solid #dce5ef;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
 .card {
-  width: 70%;
+  width: 100%;
+  min-width: 0;
+  padding: 24px 14px;
+}
+button {
+  @mixin title 16px;
+  background: #165d96;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 20px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+.order {
+  @mixin title-regular 15px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  cursor: pointer;
 }
 .score {
   font-weight: 700;

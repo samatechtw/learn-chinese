@@ -1,125 +1,83 @@
 <template>
-  <div>
-    <div class="hero-wrap">
-      <div class="home-hero container f-center-col">
-        <PageNav :nav="getLanguageBreadcrumbs('chinese')" />
-        <h1 class="hero-title">
-          {{ ts('home.hero') }}
-        </h1>
-        <div class="hero-text">
-          {{ ts('home.hero_text') }}
-        </div>
-        <div class="tools">
-          <ToolBubble v-for="tool in tools" :key="tool.title" :tool="tool" />
-        </div>
-        <UnitsSection />
+  <main>
+    <div class="home-hero container">
+      <PageNav :nav="getLanguageBreadcrumbs('chinese')" />
+      <h1>{{ ts('home.chinese') }}</h1>
+      <div class="study-grid">
+        <StudyCard
+          v-for="[name, title, text, icon, color, query] in tools"
+          :key="icon"
+          :to="{ name, query }"
+          :icon="icon"
+          :color="color"
+          :title="ts(title)!"
+          :description="ts(text)!"
+        />
       </div>
+      <UnitsSection />
     </div>
-  </div>
+  </main>
 </template>
-
 <script lang="ts" setup>
-import { IToolBubble } from '@frontend/types'
-import { PageNav, ToolBubble } from '@frontend/components/widgets'
+import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
 import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import UnitsSection from '../units/UnitsSection.vue'
-
-const tools: IToolBubble[] = [
-  {
-    title: 'zhuyin.learn',
-    text: 'zhuyin.learn_tool',
-    to: 'ZhuyinLearn',
-    icon: '注',
-    disabled: false,
-  },
-  {
-    title: 'zhuyin.quiz',
-    text: 'zhuyin.quiz_text',
-    to: 'ZhuyinQuiz',
-    icon: '🎯',
-    disabled: false,
-  },
-  {
-    title: 'typing',
-    text: 'zhuyin.typing_options_text',
-    to: 'ZhuyinTyping',
-    icon: '⌨️',
-    disabled: false,
-  },
-  {
-    title: 'vocab.quiz',
-    text: 'vocab.quiz_text',
-    to: 'VocabQuiz',
-    icon: '🗂️',
-    disabled: false,
-  },
-  {
-    title: 'phrases.title',
-    text: 'phrases.tool_text',
-    to: 'ChinesePhrases',
-    icon: '💬',
-    disabled: false,
-  },
-  {
-    title: 'typing_game',
-    text: 'typing_game_text',
-    to: 'not-found',
-    icon: '🎮',
-    disabled: true,
-  },
+import StudyCard from './StudyCard.vue'
+const tools: [string, string, string, string, string, Record<string, string>?][] = [
+  ['ZhuyinLearn', 'zhuyin.symbols', 'zhuyin.learn_tool', 'book', '#146eb4'],
+  ['ZhuyinQuiz', 'zhuyin.quiz', 'zhuyin.quiz_text', 'quiz', '#7a55bf'],
+  ['ZhuyinTyping', 'typing', 'zhuyin.typing_options_text', 'keyboard', '#008577'],
+  ['VocabQuiz', 'vocab.quiz', 'vocab.quiz_text', 'cards', '#bc5413'],
+  ['ChinesePhrases', 'phrases.title', 'phrases.tool_text', 'chat', '#b73f75'],
+  [
+    'ZhuyinTyping',
+    'lists.title',
+    'lists.description',
+    'lists',
+    '#495ec8',
+    { lists: 'open' },
+  ],
 ]
 </script>
-
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
-
-.hero-wrap {
-  background: $color4;
+main {
+  background: linear-gradient(#eaf4ff, #f5f8fc 55%);
+  color: #183452;
 }
 .home-hero {
-  min-height: calc(100vh - $header-height);
-  padding: 100px 0 120px;
+  max-width: 1040px;
+  padding-top: calc($header-height + 28px);
+  padding-bottom: 84px;
 }
-.hero-text {
-  @mixin title-thin 22px;
+h1 {
+  @mixin title 40px;
+  margin: 18px 0 24px;
 }
-.home-hero .tools {
+.study-grid,
+.home-hero :deep(.units-grid) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  justify-items: center;
-  gap: 24px;
-  width: 100%;
-  max-width: 860px;
-  margin-top: 40px;
-  padding: 0 24px;
+  gap: 18px;
 }
-@media (max-width: 720px) {
-  .home-hero {
-    text-align: center;
-  }
-  .hero-title {
-    font-size: 48px;
-  }
-  .home-hero .tools {
+@media (max-width: 800px) {
+  .study-grid,
+  .home-hero :deep(.units-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 540px;
+    gap: 12px;
+  }
+  h1 {
+    font-size: 32px;
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 480px) {
   .home-hero {
-    padding: 80px 0 100px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
-  .hero-title {
-    font-size: 42px;
-  }
-  .hero-text {
-    font-size: 19px;
-  }
-  .home-hero .tools {
-    gap: 20px;
-    padding: 0 12px;
-    max-width: 400px;
+  .home-hero :deep(.units-grid) {
+    grid-template-columns: 1fr;
   }
 }
 </style>

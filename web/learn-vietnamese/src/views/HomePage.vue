@@ -54,7 +54,8 @@ import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
 }
 .home-hero {
   min-height: calc(100vh - $header-height);
-  padding: 100px 0 120px;
+  padding-top: calc($header-height + 20px);
+  padding-bottom: 120px;
   text-align: center;
 }
 .hero-title {
@@ -129,5 +130,23 @@ import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
 }
 .segment-bubble:hover {
   transform: translateY(-1px);
+}
+@media (max-width: 600px) {
+  .home-hero {
+    padding-inline: 16px;
+  }
+  .hero-title {
+    font-size: 10vw;
+  }
+  .hero-text {
+    font-size: 18px;
+    margin-bottom: 24px;
+  }
+  .tool-card {
+    padding: 22px 16px;
+  }
+  .tool-title {
+    font-size: 22px;
+  }
 }
 </style>

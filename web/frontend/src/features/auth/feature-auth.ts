@@ -39,6 +39,7 @@ export const loginUser = async (payload: ILoginUserApiRequest): Promise<void> =>
     if (authRes.auth_token) {
       store.auth.logIn(authRes.auth_token)
       await getUser()
+      if (!loggedIn.value) authErrorKey.value = 'errors.InvalidAuth'
     } else {
       authErrorKey.value = errorToKey(authRes)
     }

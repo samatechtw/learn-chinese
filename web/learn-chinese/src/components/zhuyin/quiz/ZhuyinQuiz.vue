@@ -278,7 +278,7 @@ onMounted(() => {
 }
 .zhuyin-quiz {
   min-height: calc(100vh - $header-height);
-  padding: 120px 0 160px;
+  padding: calc($header-height + 40px) 0 160px;
   align-items: center;
 }
 </style>

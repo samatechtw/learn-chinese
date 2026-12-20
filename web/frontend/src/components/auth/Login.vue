@@ -5,7 +5,7 @@
     </div>
     <div v-if="!disableSignup" class="auth-subtitle">
       {{ ts('auth.no_account') }}<br />
-      <router-link :to="{ name: 'SignUp' }">
+      <router-link :to="authLink('SignUp', $route)">
         {{ ts('auth.click_here') }}
       </router-link>
     </div>
@@ -60,7 +60,7 @@ import {
   PasswordInput,
 } from '@frontend/components/widgets'
 import { ArrowShort } from '@frontend/components/svg'
-import { authErrorKey, loginUser, useLoginRedirect } from '@frontend/features'
+import { authLink, authErrorKey, loginUser, useLoginRedirect } from '@frontend/features'
 import { store } from '@frontend/store'
 import { errorToKey } from '@frontend/util/api'
 import { ILoginUserApiRequest } from '@frontend/types'
@@ -131,6 +131,7 @@ const refreshStore = () => {
 }
 
 onMounted(() => {
+  authErrorKey.value = undefined
   checkLoggedIn()
   document.addEventListener('visibilitychange', refreshStore)
 })

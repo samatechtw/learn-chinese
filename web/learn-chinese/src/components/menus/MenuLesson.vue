@@ -348,7 +348,7 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
   @mixin accent-page;
 }
 .menu-lesson {
-  padding-top: 88px;
+  padding-top: calc($header-height + 12px);
   padding-bottom: 140px;
   align-items: stretch;
 }
@@ -405,7 +405,7 @@ provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 
 @media (max-width: 720px) {
   .menu-lesson {
-    padding-top: 80px;
+    padding-top: calc($header-height + 8px);
   }
   .card-shell :deep(.sheet-card) {
     padding-left: 8px;

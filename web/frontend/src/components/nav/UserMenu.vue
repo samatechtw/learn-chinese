@@ -23,21 +23,14 @@
 </template>
 
 <script lang="ts" setup>
-import { store } from '@frontend/store'
-import { useLoginRedirect } from '@frontend/features'
+import { logout, store } from '@frontend/store'
 import { IDropdownMenuItem } from '@frontend/types'
 import { AppMenu } from '@frontend/components/widgets'
 import Settings from '../svg/Settings.vue'
 
 const { identiconAvatar, email } = store.user
-const { checkAuthRedirect } = useLoginRedirect()
 
 const hasNotifications = false
-
-const logout = () => {
-  store.auth.logOut()
-  checkAuthRedirect()
-}
 
 const menuItems: IDropdownMenuItem[] = [
   {

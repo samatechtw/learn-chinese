@@ -145,7 +145,7 @@ provide(FlashcardKey, flashcard)
 }
 .phrases {
   /* Keep horizontal padding from .container so content doesn't touch screen edges */
-  padding-top: 96px;
+  padding-top: calc($header-height + 16px);
   padding-bottom: 140px;
 }
 .header {
@@ -197,7 +197,7 @@ provide(FlashcardKey, flashcard)
 }
 @media (max-width: 720px) {
   .phrases {
-    padding-top: 88px;
+    padding-top: calc($header-height + 12px);
     padding-bottom: 120px;
   }
   .hero-title {

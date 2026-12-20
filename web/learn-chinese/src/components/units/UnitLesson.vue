@@ -78,7 +78,7 @@ watch(() => props.unit.id, runner.reset)
 
 .unit-lesson {
   /* Keep horizontal padding from .container so content doesn't touch screen edges */
-  padding-top: 88px;
+  padding-top: calc($header-height + 12px);
   padding-bottom: 120px;
   align-items: stretch;
 }
@@ -92,7 +92,7 @@ watch(() => props.unit.id, runner.reset)
 
 @media (max-width: 720px) {
   .unit-lesson {
-    padding-top: 80px;
+    padding-top: calc($header-height + 8px);
     padding-bottom: 100px;
   }
 }

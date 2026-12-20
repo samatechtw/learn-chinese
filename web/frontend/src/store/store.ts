@@ -22,3 +22,8 @@ export const store: WebStore = {
 
 // Attach to window for debugging purposes
 window.store = store
+
+export function logout() {
+  store.auth.logOut()
+  store.user.resetUser()
+}

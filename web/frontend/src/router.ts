@@ -4,6 +4,7 @@ import { vietnameseRoutes } from '@samatech/learn-vietnamese'
 
 declare module 'vue-router' {
   interface RouteMeta {
+    language?: 'chinese' | 'vietnamese'
     title?: string
     noScroll?: boolean
     scrollAnchor?: string
@@ -96,8 +97,14 @@ const router = createRouter({
   },
   routes: [
     ...sharedRoutes,
-    ...chineseRoutes,
-    ...vietnameseRoutes,
+    ...chineseRoutes.map((route) => ({
+      ...route,
+      meta: { ...route.meta, language: 'chinese' as const },
+    })),
+    ...vietnameseRoutes.map((route) => ({
+      ...route,
+      meta: { ...route.meta, language: 'vietnamese' as const },
+    })),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

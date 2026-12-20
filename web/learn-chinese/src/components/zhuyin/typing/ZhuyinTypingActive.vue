@@ -27,26 +27,22 @@
         </div>
       </Transition>
     </div>
-    <div class="input-wrap">
-      <STInput modelValue="" class="entry" @keydown.prevent />
-      <div class="input-view overlay f-center">
-        <div v-for="item in entry" class="char" :class="{ correct: item.correct }">
-          {{ item.s }}
-        </div>
-        <div v-if="hint" class="char char-hint">
-          {{ hint }}
-        </div>
-        <div v-if="!hint && entry.length === 0" class="placeholder">
-          {{ ts('answer') }}
-        </div>
+    <div class="input-view f-center" aria-live="polite">
+      <div v-for="item in entry" class="char" :class="{ correct: item.correct }">
+        {{ item.s }}
+      </div>
+      <div v-if="hint" class="char char-hint">
+        {{ hint }}
+      </div>
+      <div v-if="!hint && entry.length === 0" class="placeholder">
+        {{ ts('answer') }}
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref } from 'vue'
-import { STInput } from '@samatech/vue-components'
+import { onMounted, onUnmounted } from 'vue'
 import { ITypingEntry } from '@frontend/types'
 import { ITypingQuestion } from '@learn-chinese/types'
 import { ts } from '@frontend/i18n'
@@ -59,17 +55,13 @@ const { hint } = defineProps<{
   hint: string | undefined
 }>()
 const emit = defineEmits<{
-  (e: 'keyPress', char: string): void
   (e: 'showHint', show: boolean): void
 }>()
-
-const showHint = ref(false)
 
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key === ']') {
     emit('showHint', !hint)
   }
-  emit('keyPress', event.key)
 }
 
 onMounted(() => {
@@ -91,18 +83,6 @@ onUnmounted(() => {
 .question {
   @mixin title 48px;
 }
-.input-wrap {
-  position: relative;
-  .entry {
-    max-width: 280px;
-    :deep(input) {
-      caret-color: transparent;
-      &:focus {
-        background: rgba(255, 255, 255, 0.302);
-      }
-    }
-  }
-}
 .placeholder {
   @mixin title-regular 32px;
   color: #6c7792;
@@ -118,13 +98,15 @@ onUnmounted(() => {
   color: $text3;
 }
 .input-view {
-  pointer-events: none;
-}
-.input-wrap:focus-within .placeholder {
-  display: none;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: 6px;
+  border: 1px solid #cad9e7;
+  border-radius: 12px;
+  width: 100%;
 }
 .hint-wrap {
-  height: 54px;
+  min-height: 54px;
   justify-content: center;
 }
 .pinyin-button {

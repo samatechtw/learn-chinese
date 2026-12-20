@@ -1,7 +1,6 @@
-import { ICharacterSetName } from '@learn-chinese/util/characters'
 import { ICardQuestion, QuestionState } from '@frontend/types'
 
-export type TypingOrder = 'random' | 'difficult'
+export type TypingOrder = 'random' | 'difficult' | 'list'
 
 export type ZhuyinTypingCount = 'all' | '10' | '25' | '50' | '100'
 
@@ -13,7 +12,7 @@ export interface ITypingQuestion extends ICardQuestion {
 
 export interface IZhuyinTypingOptions {
   hideKeyboard: boolean
-  sets: ICharacterSetName[]
+  listId: string
   order: TypingOrder
   count: ZhuyinTypingCount
   hint: ZhuyinTypingHint

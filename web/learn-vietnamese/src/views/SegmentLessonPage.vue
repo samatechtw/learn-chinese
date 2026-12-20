@@ -35,7 +35,7 @@ const segment = computed(() => {
 
 .missing-wrap {
   min-height: calc(100vh - $header-height);
-  padding: 100px 0;
+  padding: calc($header-height + 20px) 0;
   text-align: center;
 }
 .missing-wrap h1 {

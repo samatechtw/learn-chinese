@@ -9,7 +9,7 @@
     <div class="auth-subtitle have-account">
       {{ ts('auth.have_account') }}
       <span class="login-link">
-        <router-link :to="{ name: 'Login' }">
+        <router-link :to="authLink('Login', $route)">
           {{ ts('auth.login_here') }}
         </router-link>
       </span>
@@ -63,8 +63,12 @@ import {
   PasswordInput,
 } from '@frontend/components/widgets'
 import { ts } from '../../i18n'
-import { errorToKey } from '@frontend/util/api'
-import { loginUser, registerUser, useLoginRedirect } from '@frontend/features'
+import {
+  authErrorKey,
+  authLink,
+  registerUser,
+  useLoginRedirect,
+} from '@frontend/features'
 import { IRegisterUserApiRequest } from '@frontend/types'
 
 const { redirectAfterLogin } = useLoginRedirect()
@@ -81,28 +85,18 @@ const termsCheckItem = ref({
   checked: false,
 })
 
-const validate = (): boolean => {
-  const password = payload.value.password
-  if (password.length < 8 || password.length > 50) {
-    error.value = ts('errors.password_length')
-    return false
-  }
-  return true
-}
-
 const register = async () => {
-  if (!validate()) {
-    return
-  }
+  if (loading.value || !termsCheckItem.value.checked) return
   loading.value = true
   error.value = ''
   try {
     await registerUser(payload.value)
-    await loginUser({ email: payload.value.email, password: payload.value.password })
-    await redirectAfterLogin()
-    loading.value = false
-  } catch (e) {
-    error.value = ts(errorToKey(e))
+    if (authErrorKey.value) {
+      error.value = ts(authErrorKey.value) ?? ts('errors.None')!
+    } else {
+      await redirectAfterLogin()
+    }
+  } finally {
     loading.value = false
   }
 }

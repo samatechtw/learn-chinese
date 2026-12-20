@@ -1,6 +1,6 @@
 use crate::{
     api_context::ApiContext,
-    app::{auth, tts, user},
+    app::{auth, tts, user, word_lists},
     util::auth::{auth_admin, auth_admin_user, auth_admin_user_anonymous},
 };
 use axum::{
@@ -61,6 +61,20 @@ pub fn api_router(context: &ApiContext) -> Router<ApiContext> {
             )),
         )
         .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
+        .route("/word-lists/builtins", get(word_lists::builtins))
+        .route(
+            "/word-lists",
+            get(word_lists::index)
+                .post(word_lists::create)
+                .route_layer(from_fn_with_state(context.clone(), auth_admin_user)),
+        )
+        .route(
+            "/word-lists/{id}",
+            get(word_lists::read)
+                .put(word_lists::update)
+                .delete(word_lists::remove)
+                .route_layer(from_fn_with_state(context.clone(), auth_admin_user)),
+        )
         .route("/{*path}", get(handler_404)) // Handle unknown routes under /api
 }
 

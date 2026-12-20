@@ -58,7 +58,9 @@ const questionTime = computed(() => {
 .text {
   background-color: $green1;
   border-color: $green2;
-  height: 48px;
+  min-height: 48px;
+  height: auto;
+  word-break: break-all;
   font-size: 26px;
 }
 </style>

@@ -25,7 +25,7 @@ const unit = computed(() => getUnit(route.params.unitId as string))
 
 .not-found {
   min-height: calc(100vh - $header-height);
-  padding: 96px 0;
+  padding: calc($header-height + 16px) 0;
   gap: 24px;
 }
 </style>

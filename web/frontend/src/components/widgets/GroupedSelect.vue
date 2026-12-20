@@ -1,0 +1,253 @@
+<template>
+  <div class="select">
+    <button
+      ref="trigger"
+      type="button"
+      role="combobox"
+      :aria-label="label"
+      :aria-expanded="open"
+      :aria-controls="open ? id : undefined"
+      :aria-activedescendant="open ? optionId(active) : undefined"
+      :disabled="!items.length"
+      @click="toggle"
+      @keydown.stop="onKey"
+      @blur="open = false"
+    >
+      <span>{{ selected?.name ?? label }}</span>
+      <small v-if="selected">
+        <span v-if="hint && !open" class="hint">{{ hint }}</span>
+        {{ selected.count }}
+      </small>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="m3 6 5 5 5-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <div
+      v-if="open"
+      :id="id"
+      ref="menu"
+      role="listbox"
+      :aria-label="label"
+      :style="floatingStyles"
+      @mousedown.prevent
+    >
+      <div
+        v-for="group in groups"
+        :key="group.label"
+        role="group"
+        :aria-label="group.label"
+      >
+        <div class="label">{{ group.label }}</div>
+        <div
+          v-for="item in group.items"
+          :id="optionId(item.id)"
+          :key="item.id"
+          role="option"
+          :aria-selected="item.id === selected?.id"
+          :class="{ active: active === item.id }"
+          @pointermove="active = item.id"
+          @click="pick(item)"
+        >
+          {{ item.name }}
+          <small>{{ item.count }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts" generic="T extends { id: string; name: string; count: number }">
+import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/vue'
+import { computed, ref, useId, watch } from 'vue'
+
+const { groups, selected } = defineProps<{
+  groups: { label: string; items: T[] }[]
+  selected?: T
+  hint?: string
+  label: string
+}>()
+const emit = defineEmits<{ select: [item: T] }>()
+const items = computed(() => groups.flatMap((group) => group.items))
+const id = useId()
+const optionId = (value: string) => id + '-' + encodeURIComponent(value)
+const trigger = ref<HTMLButtonElement>()
+const menu = ref<HTMLElement>()
+const active = ref('')
+const open = ref(false)
+const { floatingStyles, isPositioned } = useFloating(trigger, menu, {
+  open,
+  placement: 'bottom-start',
+  whileElementsMounted: autoUpdate,
+  middleware: [
+    offset(6),
+    flip(),
+    shift({ padding: 8 }),
+    size({
+      padding: 8,
+      apply({ availableHeight, rects, elements }) {
+        Object.assign(elements.floating.style, {
+          width: rects.reference.width + 'px',
+          maxHeight: Math.min(320, availableHeight) + 'px',
+        })
+      },
+    }),
+  ],
+})
+
+function reveal() {
+  const list = menu.value
+  const option = document.getElementById(optionId(active.value))
+  if (!list || !option) return
+  const bottom = option.offsetTop + option.offsetHeight
+  if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop
+  else if (bottom > list.scrollTop + list.clientHeight)
+    list.scrollTop = bottom - list.clientHeight
+}
+watch(isPositioned, (ready) => {
+  if (ready) reveal()
+})
+function toggle() {
+  trigger.value?.focus()
+  active.value = selected?.id ?? items.value[0].id
+  if (open.value) close()
+  else open.value = true
+}
+function close() {
+  open.value = false
+  trigger.value?.blur()
+}
+function pick(item: T) {
+  close()
+  if (item.id !== selected?.id) emit('select', item)
+}
+function onKey(event: KeyboardEvent) {
+  const key = event.key
+  if (key === 'Escape') {
+    close()
+    return
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(key)) return
+  event.preventDefault()
+  const options = items.value
+  const index = options.findIndex((item) => item.id === active.value)
+  if (!open.value) {
+    toggle()
+    if (key !== 'Home' && key !== 'End') return
+  } else if (key === 'Enter' || key === ' ') {
+    pick(options[index])
+    return
+  }
+  const last = options.length - 1
+  const next =
+    key === 'Home' ? 0 : key === 'End' ? last : index + (key === 'ArrowDown' ? 1 : -1)
+  active.value = options[Math.max(0, Math.min(next, last))].id
+  reveal()
+}
+</script>
+
+<style scoped lang="postcss">
+@import '@theme/css/defines.postcss';
+
+.select {
+  container-type: inline-size;
+  min-width: 0;
+  position: relative;
+}
+button,
+[role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: #183452;
+  font: inherit;
+  text-align: left;
+}
+button {
+  border: 1px solid #cad9e7;
+  background: white;
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: #3282b8;
+  }
+  span {
+    @mixin truncate;
+  }
+}
+@media (max-width: 440px) {
+  button {
+    gap: 6px;
+    padding-inline: 10px 12px;
+  }
+}
+@container (max-width: 220px) {
+  button small {
+    display: none;
+  }
+}
+.hint {
+  margin-right: 6px;
+  color: #64748b;
+}
+small {
+  flex: none;
+  margin-left: auto;
+  color: #506985;
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  @mixin size 16px;
+  flex: none;
+  color: #165d96;
+}
+span + svg {
+  margin-left: auto;
+}
+[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+[role='listbox'] {
+  min-width: min(230px, 100vw - 16px);
+  z-index: 1000;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  padding: 5px;
+  border: 1px solid #cad9e7;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #18345220;
+}
+.label {
+  @mixin title 12px;
+  color: #506985;
+  padding: 8px 10px 4px;
+}
+[role='option'] {
+  padding: 10px;
+  overflow-wrap: anywhere;
+  &.active {
+    background: #ebf4ff;
+  }
+  &::after {
+    content: '✓';
+    visibility: hidden;
+  }
+  &[aria-selected='true'] {
+    color: #13548b;
+    font-weight: 700;
+    &::after {
+      visibility: visible;
+    }
+  }
+}
+</style>

@@ -1,6 +1,6 @@
 import { apiGetUser, apiUpdateUser } from '@frontend/api'
-import { store } from '@frontend/store'
-import { IUpdateUserApiRequest } from '@frontend/types'
+import { logout, store } from '@frontend/store'
+import { IApiError, IUpdateUserApiRequest } from '@frontend/types'
 import { minidenticon } from '@frontend/util/misc'
 import { errorToKey } from '@frontend/util/api'
 import { Ref } from 'vue'
@@ -26,10 +26,8 @@ export const getUser = async () => {
         store.user.updateUser({ identiconAvatar: minidenticon(user.email) })
       }
     } catch (e) {
-      // TODO -- more reliable way to check user auth/token status
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((e as any).statusCode === 404) {
-        store.auth.logOut()
+      if ((e as IApiError)?.status === 404) {
+        logout()
       }
     }
   } else {

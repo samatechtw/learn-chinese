@@ -11,9 +11,30 @@ export default defineConfig(({ command, isPreview, mode }) => {
   }
   return {
     assetsInclude: /\.(pdf|jpg|png|webm|mp4|svg|wasm)$/,
-    plugins: [Vue()],
+    plugins: [
+      Vue(),
+      {
+        name: 'check-vue-router',
+        buildEnd(error) {
+          if (error) return
+
+          // Each copy has its own injection keys, so useRouter and useRoute can silently fail.
+          const copies = new Set<string>()
+          for (const id of this.getModuleIds()) {
+            const root = id.match(/^.*\/node_modules\/vue-router\//)?.[0]
+            if (root) copies.add(root)
+          }
+          if (copies.size > 1) {
+            this.error(
+              `Multiple copies of vue-router in the app:\n${[...copies].join('\n')}`,
+            )
+          }
+        },
+      },
+    ],
     resolve: {
       preserveSymlinks: true,
+      dedupe: ['vue', 'vue-router'],
       alias: {
         '@theme/': `${resolve('./src/theme')}/`,
         '@samatech/learn-chinese': resolve('../learn-chinese/src/index.ts'),

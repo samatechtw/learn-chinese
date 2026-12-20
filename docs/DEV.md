@@ -17,6 +17,12 @@ pnpm dev
 Ctrl-C stops every process it started; the Postgres container is left running so
 the next start is instant.
 
+## Signing in locally
+
+Use **Sign Up** to create a local account. Its password persists in the app database.
+`API_TEST_ADMIN_PASSWORD` and `API_TEST_USER_PASSWORD` are generated for each API test run
+and only apply to accounts in the disposable test database.
+
 ## Changing backend (Rust) code
 
 **Nothing rebuilds Rust automatically.** There is no source watcher — a

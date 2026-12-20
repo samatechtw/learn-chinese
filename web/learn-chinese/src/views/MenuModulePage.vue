@@ -25,7 +25,7 @@ const menu = computed(() => getMenu(route.params.menuId as string))
 
 .not-found {
   min-height: calc(100vh - $header-height);
-  padding-top: 96px;
+  padding-top: calc($header-height + 16px);
   padding-bottom: 96px;
   gap: 24px;
 }
