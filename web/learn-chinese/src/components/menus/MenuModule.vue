@@ -124,13 +124,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, provide, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Modal, PageNav } from '@frontend/components/widgets'
 import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { store } from '@learn-chinese/store'
 import { IMenu, IMenuLesson, IMenuTerm } from '@learn-chinese/types'
 import { IMenuLessonStatus, lessonStatus } from '@learn-chinese/util/menus'
-import { DictionaryKey } from '../phrases/dictionary-key'
+import { provideDictionary } from '../widgets/dictionary'
 import MoeDictionaryModal from '../vocab/MoeDictionaryModal.vue'
 import MenuReadingToggle from './MenuReadingToggle.vue'
 import MenuSheet from './MenuSheet.vue'
@@ -145,7 +145,7 @@ const showEnglish = ref(false)
 const photoOpen = ref(false)
 const activeTerm = ref<IMenuTerm | null>(null)
 const activeKey = ref<string | null>(null)
-const dictRef = ref<InstanceType<typeof MoeDictionaryModal> | null>(null)
+const dictRef = provideDictionary()
 
 const progress = computed(() => store.menu.progress.value[props.menu.id] ?? {})
 const capstonePassed = computed(() => !!store.menu.capstonePassed.value[props.menu.id])
@@ -192,8 +192,6 @@ const resetProgress = () => {
 }
 
 watch(() => props.menu.id, closeTerm)
-
-provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 </script>
 
 <style lang="postcss" scoped>

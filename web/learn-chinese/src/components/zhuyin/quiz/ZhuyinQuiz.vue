@@ -270,7 +270,7 @@ onMounted(() => {
 @import '@theme/css/defines.postcss';
 
 .zhuyin-quiz-wrap {
-  background: $color4;
+  background: $page-background;
 }
 .hero-title {
   @mixin title 32px;

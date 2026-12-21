@@ -145,7 +145,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, provide, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { store } from '@learn-chinese/store'
 import {
@@ -166,7 +166,7 @@ import {
   termAudio,
   unseenRunTerms,
 } from '@learn-chinese/util/menus'
-import { DictionaryKey } from '../phrases/dictionary-key'
+import { provideDictionary } from '../widgets/dictionary'
 import LessonHeader from '../units/LessonHeader.vue'
 import LessonStage from '../units/LessonStage.vue'
 import { useLessonRunner } from '../units/use-lesson-runner'
@@ -184,7 +184,7 @@ const props = defineProps<{
   lesson: IMenuLesson
 }>()
 
-const dictRef = ref<InstanceType<typeof MoeDictionaryModal> | null>(null)
+const dictRef = provideDictionary()
 const cardShell = ref<HTMLElement | null>(null)
 // Learn cards being shown (null: the intro card)
 const learnTerms = ref<IMenuTerm[] | null>(null)
@@ -337,8 +337,6 @@ watch(
     }
   },
 )
-
-provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 </script>
 
 <style lang="postcss" scoped>

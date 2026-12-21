@@ -153,6 +153,7 @@ const fallback: I18nObject = {
     quiz_text: 'Match Zhuyin symbols with their Pinyin sounds.',
     typing: 'Practice basic characters.',
     practice: 'Typing Practice',
+    next: 'Tap or press any key to continue',
     quiz_options_text:
       'Pinyin is shown, and the corresponding Zhuyin symbol must be entered.',
     typing_options_text: 'Type the Zhuyin for each word.',
@@ -162,6 +163,8 @@ const fallback: I18nObject = {
     difficult: 'Show symbols you have trouble with first.',
     learn_tool: 'Type Zhuyin or paste Chinese to explore readings and meanings.',
     pinyin: 'Show Pinyin',
+    keyboard_pinyin: 'Pinyin on keys',
+    hide_pinyin: 'Hide Pinyin',
     preview: 'Type Zhuyin or paste Chinese',
     syllables:
       'Use Space for first tone or press a tone key. Select a word to explore other matches.',

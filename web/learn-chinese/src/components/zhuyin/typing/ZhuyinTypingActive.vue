@@ -1,32 +1,5 @@
 <template>
-  <div>
-    <div class="question-wrap">
-      <div class="question">
-        {{ card.question }}
-      </div>
-    </div>
-    <div class="hint-wrap f-col">
-      <Transition name="fade" mode="out-in">
-        <div v-if="store.typing.state.value?.showPinyin" class="pinyin">
-          {{ card.pinyin }}
-          <span class="pinyin-hide" @click="store.typing.showPinyin(false)">
-            {{ ts('hide') }}
-          </span>
-        </div>
-        <div v-else class="hint-buttons">
-          <AppButton
-            :text="ts('zhuyin.pinyin')"
-            class="pinyin-button"
-            @click="store.typing.showPinyin(true)"
-          />
-          <AppButton
-            :text="ts('hint')"
-            class="hint-button"
-            @click="emit('showHint', !hint)"
-          />
-        </div>
-      </Transition>
-    </div>
+  <div class="response">
     <div class="input-view f-center" aria-live="polite">
       <div v-for="item in entry" class="char" :class="{ correct: item.correct }">
         {{ item.s }}
@@ -38,93 +11,87 @@
         {{ ts('answer') }}
       </div>
     </div>
+    <div class="controls">
+      <AppButton
+        :text="showPinyin ? pinyin : ts('zhuyin.pinyin')"
+        :aria-label="showPinyin ? ts('zhuyin.hide_pinyin') : undefined"
+        :aria-pressed="showPinyin"
+        @click="store.typing.setTyping({ showPinyin: !showPinyin })"
+      />
+      <AppButton
+        :text="ts('hint')"
+        :aria-pressed="!!hint"
+        @click="emit('showHint', !hint)"
+      />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 import { ITypingEntry } from '@frontend/types'
-import { ITypingQuestion } from '@learn-chinese/types'
 import { ts } from '@frontend/i18n'
 import { AppButton } from '@frontend/components/widgets'
 import { store } from '@learn-chinese/store'
 
 const { hint } = defineProps<{
   entry: ITypingEntry[]
-  card: ITypingQuestion
+  pinyin: string
   hint: string | undefined
 }>()
 const emit = defineEmits<{
   (e: 'showHint', show: boolean): void
 }>()
 
-const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === ']') {
-    emit('showHint', !hint)
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', handleKeydown)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', handleKeydown)
-})
+const showPinyin = computed(() => !!store.typing.state.value?.showPinyin)
 </script>
 
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
-.question-wrap {
-  display: flex;
-  align-items: center;
-}
-.question {
-  @mixin title 48px;
+.response {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-items: center;
 }
 .placeholder {
-  @mixin title-regular 32px;
-  color: #6c7792;
+  @mixin title-regular 20px;
+  color: #65748a;
 }
 .char {
   @mixin title-regular 30px;
   color: $incorrect;
   &.correct {
-    color: $correct;
+    color: #137452;
   }
 }
 .char-hint {
-  color: $text3;
+  color: #65748a;
 }
 .input-view {
   flex-wrap: wrap;
-  min-height: 64px;
+  min-height: 58px;
   padding: 6px;
   border: 1px solid #cad9e7;
   border-radius: 12px;
   width: 100%;
+  max-width: 400px;
+  background: #fafbfc;
 }
-.hint-wrap {
-  min-height: 54px;
-  justify-content: center;
-}
-.pinyin-button {
-  font-size: 13px;
-  padding: 6px 16px 7px;
-}
-.hint-button {
-  margin-left: 12px;
-  font-size: 13px;
-  padding: 6px 16px 7px;
-}
-.pinyin {
-  @mixin title-regular 18px;
-}
-.pinyin-hide {
-  @mixin title-regular 14px;
-  color: $color2;
-  margin-left: 12px;
-  cursor: pointer;
+.controls {
+  display: flex;
+  max-width: 100%;
+  gap: 10px;
+  button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    min-height: 38px;
+    &:last-child {
+      flex: none;
+    }
+  }
 }
 </style>

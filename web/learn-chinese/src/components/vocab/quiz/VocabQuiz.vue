@@ -346,7 +346,7 @@ onMounted(() => {
 @import '@theme/css/defines.postcss';
 
 .vocab-quiz-wrap {
-  background: linear-gradient(130deg, #bbe1fa 0%, #e6f1ff 45%, #f7fbff 100%);
+  background: $page-background;
   color: $text1;
 }
 .hero-title {

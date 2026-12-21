@@ -31,7 +31,7 @@ import { ts } from '../i18n'
 @import '@theme/css/defines.postcss';
 
 .home-wrap {
-  background: $color4;
+  background: $page-background;
 }
 .home-hero {
   min-height: calc(100vh - $header-height);
@@ -59,7 +59,8 @@ import { ts } from '../i18n'
   flex-direction: column;
   align-items: center;
   padding: 40px 24px;
-  background: $color5;
+  background: white;
+  border: 1px solid $border1;
   border-radius: 16px;
   text-decoration: none;
   color: inherit;

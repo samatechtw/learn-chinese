@@ -1,21 +1,13 @@
 <template>
-  <div class="correct">
-    <div class="card-title">
-      {{ `${ts('correct')} (${questionTime}s)` }}
+  <div class="review" role="status">
+    <div class="pronunciation">
+      <span lang="zh-Hant">{{ word.reading }}</span>
+      <span>{{ pinyin }}</span>
     </div>
-    <div class="card-text">
-      {{ ts('continue') }}
-    </div>
-    <div class="question">
-      {{ card.question }}
-    </div>
-    <div class="pinyin">
-      {{ card.pinyin }}
-    </div>
-    <div class="entry">
-      <div class="text">
-        {{ entry }}
-      </div>
+    <div v-if="word.meaning" class="meaning">{{ word.meaning }}</div>
+    <div class="feedback">
+      <strong>✓ {{ ts('correct') }} ({{ questionTime }}s)</strong>
+      <span>{{ ts('zhuyin.next') }}</span>
     </div>
   </div>
 </template>
@@ -24,43 +16,58 @@
 import { computed } from 'vue'
 import { store } from '@learn-chinese/store'
 import { roundTime } from '@frontend/util/misc'
-import { ITypingQuestion } from '@learn-chinese/types'
+import type { Word } from '@learn-chinese/util/word-lists'
 import { ts } from '@frontend/i18n'
 
-defineProps<{
-  entry: string
-  card: ITypingQuestion
-}>()
+defineProps<{ word: Word; pinyin: string }>()
 
-const questionTime = computed(() => {
-  const count = store.typing.state.value?.questionTime ?? 0
-  return roundTime(count)
-})
+const questionTime = computed(() =>
+  roundTime(store.typing.state.value?.questionTime ?? 0),
+)
 </script>
 
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
-.question {
-  @mixin title 30px;
-  margin-top: 12px;
-}
-.pinyin {
+.review {
   @mixin title-regular 18px;
-  margin-top: 8px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
 }
-
-.entry {
-  margin-top: 8px;
-  max-width: unset;
+.pronunciation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: #50657c;
+  span:first-child {
+    font-size: 24px;
+    color: $color2;
+  }
 }
-
-.text {
-  background-color: $green1;
-  border-color: $green2;
-  min-height: 48px;
-  height: auto;
-  word-break: break-all;
-  font-size: 26px;
+.meaning {
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.feedback {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: auto;
+  border-top: 1px solid $border1;
+  padding-top: 12px;
+  font-size: 14px;
+  color: #586b80;
+  strong {
+    color: #137452;
+  }
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
 }
 </style>

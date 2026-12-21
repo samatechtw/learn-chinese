@@ -381,7 +381,7 @@ $card-height: 80px;
 $mark: #d3eaf8;
 
 .learn-wrap {
-  background: $color4;
+  background: $page-background;
 }
 .hero-title {
   @mixin title 32px;

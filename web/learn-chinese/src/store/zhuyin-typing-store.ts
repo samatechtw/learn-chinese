@@ -3,7 +3,6 @@ import {
   IZhuyinTypingRecord,
   IZhuyinTypingState,
   IZhuyinTypingDifficulty,
-  IZhuyinTypingHighScore,
   IZhuyinTypingOptions,
 } from '@learn-chinese/types'
 import { LocalStoragePlugin, useModule } from '@samatech/vue-store'
@@ -12,7 +11,6 @@ export interface IZhuyinTypingStoreState {
   cardStats: Record<string, IBasicCardStats>
   typingOptions: IZhuyinTypingOptions
   state: IZhuyinTypingState | null
-  typingHighScore: IZhuyinTypingHighScore
   typingDifficulty: IZhuyinTypingDifficulty
   typingPlays: number
 }
@@ -23,21 +21,17 @@ const defaultTyping = (): IZhuyinTypingState => {
     characters: [],
     incorrect: [],
     questionMistakes: 0,
-    score: 0,
     start: Date.now(),
     end: 0,
     questionStart: Date.now(),
     questionTime: 0,
     questionState: 'init',
     showPinyin: false,
-    cheated: 0,
-    reviewing: true,
   }
 }
 
 const getters = (state: IZhuyinTypingStoreState) => ({
   typingRecord: (): IZhuyinTypingRecord => ({
-    highScore: state.typingHighScore,
     difficulty: state.typingDifficulty,
     plays: state.typingPlays,
   }),
@@ -54,34 +48,13 @@ const mutations = (state: IZhuyinTypingStoreState) => ({
     state.state = null
   },
   typingComplete() {
-    const cheated = state.state?.cheated
-    const count = state.typingOptions.count
-    const highScore = state.typingHighScore[count] ?? 0
-    const score = state.state?.score ?? 0
     const prev = state.state ?? defaultTyping()
     state.state = { ...prev, questionState: 'complete', end: Date.now() }
-    if (!cheated && score > highScore) {
-      state.typingHighScore[count] = score
-    }
     state.typingPlays = state.typingPlays + 1
   },
   setTyping(typing: Partial<IZhuyinTypingState>) {
     const prev = state.state ?? defaultTyping()
     state.state = { ...prev, ...typing }
-  },
-  startQuestion(typing: Partial<IZhuyinTypingState>) {
-    const prev = state.state ?? defaultTyping()
-    state.state = { ...prev, ...typing, showPinyin: false, cheated: 0 }
-  },
-  incrementCheated(amount: number) {
-    const prev = state.state ?? defaultTyping()
-    const cheated = amount + prev.cheated
-    state.state = { ...prev, cheated }
-  },
-  showPinyin(showPinyin: boolean) {
-    const prev = state.state ?? defaultTyping()
-    const cheated = (showPinyin ? 5 : -3) + prev.cheated
-    state.state = { ...prev, showPinyin, cheated }
   },
   recordMistake() {
     const prev = state.state ?? defaultTyping()
@@ -96,11 +69,10 @@ export const zhuyinTypingModule = useModule<
   ReturnType<typeof mutations>
 >({
   name: 'zhuyin-typing-store',
-  version: 12,
+  version: 13,
   stateInit: () => ({
     cardStats: {},
     state: null,
-    typingHighScore: {},
     typingDifficulty: {},
     typingPlays: 0,
     typingOptions: {
@@ -109,7 +81,6 @@ export const zhuyinTypingModule = useModule<
       order: 'random',
       count: 'all',
       hint: 5,
-      cheating: false,
       showPinyin: false,
     },
   }),

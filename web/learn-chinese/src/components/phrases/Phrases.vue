@@ -80,7 +80,7 @@ import { getLanguageBreadcrumbs, shuffleArray } from '@frontend/util/misc'
 import { phraseSections } from '@learn-chinese/util/phrases'
 import MoeDictionaryModal from '../vocab/MoeDictionaryModal.vue'
 import PhraseSection from './PhraseSection.vue'
-import { DictionaryKey } from './dictionary-key'
+import { provideDictionary } from '../widgets/dictionary'
 import { FlashcardKey, FlashcardState } from './flashcard-key'
 
 const collapsed = reactive<Record<string, boolean>>({})
@@ -97,7 +97,7 @@ const flashcard = reactive<FlashcardState>({
   showPinyin: true,
 })
 
-const dictRef = ref<InstanceType<typeof MoeDictionaryModal> | null>(null)
+const dictRef = provideDictionary()
 
 const toggle = (id: string) => {
   collapsed[id] = !collapsed[id]
@@ -131,7 +131,6 @@ const flipAll = (toEnglish: boolean) => {
   flashcard.flipAllToken++
 }
 
-provide(DictionaryKey, (word: string) => dictRef.value?.open(word))
 provide(FlashcardKey, flashcard)
 </script>
 
@@ -139,7 +138,7 @@ provide(FlashcardKey, flashcard)
 @import '@theme/css/defines.postcss';
 
 .phrases-wrap {
-  background: linear-gradient(130deg, #bbe1fa 0%, #e6f1ff 45%, #f7fbff 100%);
+  background: $page-background;
   color: $text1;
   min-height: calc(100vh - $header-height);
 }

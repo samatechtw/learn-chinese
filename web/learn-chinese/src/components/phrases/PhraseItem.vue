@@ -2,20 +2,7 @@
   <!-- Standard card: hanzi (with per-char dictionary lookup), pinyin, english. -->
   <div v-if="!flashcardEnabled" class="phrase-item">
     <div class="phrase-top">
-      <div class="hanzi" lang="zh-Hant">
-        <template v-for="(char, i) in chars" :key="i">
-          <button
-            v-if="char.lookup"
-            type="button"
-            class="char"
-            :title="`Look up ${char.value}`"
-            @click="openDictionary?.(char.value)"
-          >
-            {{ char.value }}
-          </button>
-          <span v-else class="punct">{{ char.value }}</span>
-        </template>
-      </div>
+      <DictionaryText class="hanzi" :text="phrase.zh" />
       <AudioButton :text="spoken" :title="`Play ${phrase.zh}`" :auto-play="autoPlay" />
     </div>
     <div class="pinyin">{{ phrase.pinyin }}</div>
@@ -41,22 +28,7 @@
   >
     <div class="flashcard-inner">
       <div class="face front">
-        <div class="flash-hanzi" lang="zh-Hant">
-          <template v-for="(char, i) in chars" :key="i">
-            <button
-              v-if="char.lookup"
-              type="button"
-              class="char"
-              :title="`Look up ${char.value}`"
-              @click.stop="openDictionary?.(char.value)"
-              @keydown.enter.stop
-              @keydown.space.stop
-            >
-              {{ char.value }}
-            </button>
-            <span v-else class="punct">{{ char.value }}</span>
-          </template>
-        </div>
+        <DictionaryText class="flash-hanzi" :text="phrase.zh" />
         <div v-if="showPinyin" class="flash-pinyin">{{ phrase.pinyin }}</div>
       </div>
       <div class="face back">
@@ -70,9 +42,7 @@
 <script lang="ts" setup>
 import { computed, inject, ref, watch } from 'vue'
 import { IPhrase } from '@learn-chinese/types'
-import { AudioButton } from '@learn-chinese/components/widgets'
-import { isLookupChar } from '@learn-chinese/util/phrases'
-import { DictionaryKey } from './dictionary-key'
+import { AudioButton, DictionaryText } from '@learn-chinese/components/widgets'
 import { FlashcardKey } from './flashcard-key'
 
 // The default slot adds content under the English (e.g. a menu term's parts and note).
@@ -82,7 +52,6 @@ const props = defineProps<{
   autoPlay?: boolean
 }>()
 
-const openDictionary = inject(DictionaryKey, undefined)
 const flashcard = inject(FlashcardKey, undefined)
 
 // Per-card flip state: false = Chinese (front), true = English (back).
@@ -113,13 +82,6 @@ watch(
       flipped.value = false
     }
   },
-)
-
-const chars = computed(() =>
-  Array.from(props.phrase.zh).map((value) => ({
-    value,
-    lookup: isLookupChar(value),
-  })),
 )
 
 const spoken = computed(() => props.phrase.audio ?? props.phrase.zh)
@@ -156,27 +118,6 @@ const spoken = computed(() => props.phrase.audio ?? props.phrase.zh)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
-.char {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  padding: 0 1px;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 4px;
-  transition:
-    color 0.12s ease,
-    background-color 0.12s ease;
-}
-.char:hover {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.punct {
-  padding: 0 1px;
-  color: $color1;
 }
 .pinyin {
   @mixin text 14px;

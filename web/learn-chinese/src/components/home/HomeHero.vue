@@ -43,7 +43,7 @@ const tools: [string, string, string, string, string, Record<string, string>?][]
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 main {
-  background: linear-gradient(#eaf4ff, #f5f8fc 55%);
+  background: $page-background;
   color: #183452;
 }
 .home-hero {

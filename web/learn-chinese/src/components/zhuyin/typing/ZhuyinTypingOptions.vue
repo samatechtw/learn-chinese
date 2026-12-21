@@ -10,11 +10,10 @@
     />
     <Checkbox
       :item="{
-        label: ts('cheat'),
-        checked: store.typing.typingOptions.value.cheating,
+        label: ts('zhuyin.keyboard_pinyin'),
+        checked: store.typing.typingOptions.value.showPinyin,
       }"
-      class="cheat"
-      @checked="setCheating"
+      @checked="store.typing.setTypingOptions({ showPinyin: $event })"
     />
   </div>
 </template>
@@ -23,13 +22,6 @@
 import { store } from '@learn-chinese/store'
 import { Checkbox } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-
-const setCheating = (on: boolean) => {
-  store.typing.setTypingOptions({ cheating: on })
-  if (on) {
-    store.typing.setTyping({ cheated: 100 })
-  }
-}
 </script>
 
 <style lang="postcss" scoped>

@@ -242,7 +242,7 @@ const openModal = (lookupWord?: string) => {
   }
 }
 
-defineExpose({ open: openModal })
+defineExpose({ open: openModal, showModal })
 
 const closeModal = () => {
   showModal.value = false

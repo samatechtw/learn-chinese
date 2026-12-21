@@ -30,7 +30,7 @@ const showEditModal = ref(false)
 .profile-wrap {
   padding-top: 140px;
   padding-bottom: 80px;
-  background-color: $color5;
+  background-color: $page-background;
 }
 .profile-content {
   min-height: 240px;

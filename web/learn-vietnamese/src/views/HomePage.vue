@@ -50,7 +50,7 @@ import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
 @import '@theme/css/defines.postcss';
 
 .home-wrap {
-  background: $color4;
+  background: $page-background;
 }
 .home-hero {
   min-height: calc(100vh - $header-height);

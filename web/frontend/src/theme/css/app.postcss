@@ -75,18 +75,22 @@ h2 {
 
 .button1 {
   @mixin title-regular 15px;
-  border: 1px solid $text4;
-  color: $text1;
-  transition: all 0.2s ease;
+  border: 1px solid #cad9e7;
+  border-radius: 9px;
+  color: $color2;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
   padding: 8px 16px 9px;
   font-weight: 700;
   user-select: none;
   text-align: center;
   cursor: pointer;
-  background-color: $color4;
-  &:hover {
-    background-color: $color5;
-    color: $primary;
+  background-color: white;
+  &:hover,
+  &[aria-pressed='true'] {
+    background-color: #ebf4ff;
+    border-color: $color3;
   }
   &.disabled {
     border-color: $border1;

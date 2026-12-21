@@ -309,7 +309,7 @@ watch([mode, () => route.query.list], () => {
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 main {
-  background: #eff6fd;
+  background: $page-background;
   color: #183452;
 }
 .container {
