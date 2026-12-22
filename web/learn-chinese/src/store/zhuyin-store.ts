@@ -21,7 +21,7 @@ const getters = (state: IZhuyinState) => ({
   round: () => state.rounds[state.mode],
   highScore: () =>
     state.quizHighScore[
-      scoreKey(state.mode, state.rounds[state.mode]?.keys.length ?? state.count)
+      scoreKey(state.mode, state.rounds[state.mode]?.originalCount ?? state.count)
     ] ?? 0,
 })
 
@@ -57,10 +57,8 @@ const mutations = (state: IZhuyinState) => ({
     delete state.rounds[state.mode]
     if (state.mode === 'zhuyin') state.showPinyin = false
   },
-  start(review = false) {
-    const missed = review ? state.rounds[state.mode]?.missed : undefined
-    if (review && !missed?.length) return
-    state.rounds[state.mode] = startRound(state.mode, state.count, missed)
+  start() {
+    state.rounds[state.mode] = startRound(state.mode, state.count)
     if (state.mode === 'zhuyin') state.showPinyin = false
   },
   answer(key?: KeyType) {
@@ -68,8 +66,8 @@ const mutations = (state: IZhuyinState) => ({
     if (!round) return
     answerQuestion(round, state.mode, key)
 
-    if (round.index === round.keys.length && !round.assisted && !round.reviewing) {
-      const id = scoreKey(state.mode, round.keys.length)
+    if (round.index === round.keys.length && !round.assisted) {
+      const id = scoreKey(state.mode, round.originalCount)
       state.quizHighScore[id] = Math.max(state.quizHighScore[id] ?? 0, round.score)
     }
   },
@@ -81,7 +79,7 @@ export const zhuyinModule = useModule<
   ReturnType<typeof mutations>
 >({
   name: 'zhuyin-store',
-  version: 12,
+  version: 13,
   stateInit: () => ({
     mode: 'zhuyin',
     rounds: {},

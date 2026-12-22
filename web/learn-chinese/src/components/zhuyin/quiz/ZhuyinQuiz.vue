@@ -7,19 +7,17 @@
         {{ roundTime(round.questionStart - round.started) }}s</strong
       >
       <div class="result">
-        {{ correctCount }} / {{ round.keys.length }} ·
-        {{ Math.round((100 * correctCount) / round.keys.length) }}%
+        {{ ts('zhuyin.first_try') }} {{ round.correctCount }} /
+        {{ round.originalCount }} ·
+        {{ Math.round((100 * round.correctCount) / round.originalCount) }}%
       </div>
-      <div v-if="!round.reviewing">
+      <div>
         {{ ts('score') }} {{ round.score }} ·
         <template v-if="round.assisted">{{ ts('zhuyin.assisted') }}</template>
         <template v-else>{{ ts('high_score') }} {{ quiz.highScore.value }}</template>
       </div>
       <div class="actions">
-        <button v-if="round.missed.length" class="primary" @click="quiz.start(true)">
-          {{ ts('review_missed') }} ({{ round.missed.length }})
-        </button>
-        <button @click="quiz.reset()">{{ ts('restart') }}</button>
+        <button class="primary" @click="quiz.reset()">{{ ts('restart') }}</button>
         <router-link :to="{ name: 'ChineseHome' }">{{ ts('back') }}</router-link>
       </div>
     </template>
@@ -33,9 +31,7 @@
             }"
           />
         </div>
-        <span>{{
-          round.reviewing ? ts('zhuyin.review') : ts('score') + ' ' + round.score
-        }}</span>
+        <span>{{ ts('score') }} {{ round.score }}</span>
         <button class="reset" @click="quiz.pause()">{{ ts('zhuyin.setup') }}</button>
       </div>
       <div class="prompt">
@@ -132,9 +128,6 @@ const answer = computed(() => round.value?.keys[round.value.index])
 const target = computed(() => answer.value && zhuyinSymbols[answer.value])
 const guess = computed(() => round.value?.guess && zhuyinSymbols[round.value.guess])
 const correct = computed(() => !!guess.value && round.value?.guess === answer.value)
-const correctCount = computed(() =>
-  round.value ? round.value.keys.length - round.value.missed.length : 0,
-)
 
 function onPress(key: KeyType, event?: KeyboardEvent) {
   if (!event) quiz.answer(key)

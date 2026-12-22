@@ -17,24 +17,20 @@ function choicesFor(mode: QuizMode, answer: KeyType) {
   return shuffleArray([answer, ...shuffleArray(others).slice(0, 3)])
 }
 
-export function startRound(
-  mode: QuizMode,
-  count: number,
-  missed?: KeyType[],
-): IZhuyinQuizState {
-  const keys = missed ? shuffleArray(missed) : shuffleArray(quizKeys).slice(0, count)
+export function startRound(mode: QuizMode, count: number): IZhuyinQuizState {
+  const keys = shuffleArray(quizKeys).slice(0, count)
   const now = Date.now()
   return {
     keys,
     index: 0,
     choices: choicesFor(mode, keys[0]),
     guess: null,
-    missed: [],
+    originalCount: keys.length,
+    correctCount: 0,
     score: 0,
     started: now,
     questionStart: now,
     elapsed: 0,
-    reviewing: !!missed,
     assisted: false,
   }
 }
@@ -53,8 +49,9 @@ export function answerQuestion(round: IZhuyinQuizState, mode: QuizMode, key?: Ke
   round.guess = key
   round.elapsed = Date.now() - round.questionStart
   if (key !== answer) {
-    round.missed.push(answer)
-  } else if (!round.reviewing) {
+    round.keys.push(answer)
+  } else if (round.index < round.originalCount) {
+    round.correctCount++
     round.score += 10 - Math.min(5, Math.floor(round.elapsed / 1000))
   }
 }

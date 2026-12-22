@@ -16,27 +16,34 @@ describe('Zhuyin quiz', () => {
       answerQuestion(round, 'pinyin')
     }
     expect(round.index).toBe(37)
-    expect(round.missed).toEqual([])
+    expect(round.correctCount).toBe(37)
   })
 
-  it('requires correction even on the last question and reviews only misses', () => {
-    const round = startRound('pinyin', 1)
-    const other = round.choices.find((key) => key !== round.keys[0])!
-    answerQuestion(round, 'pinyin', other)
-    answerQuestion(round, 'pinyin', other)
-    answerQuestion(round, 'pinyin')
-    expect(round.index).toBe(0)
-    expect(round.missed).toEqual(round.keys)
-    answerQuestion(round, 'pinyin', round.keys[0])
-    expect(round.index).toBe(1)
-    expect(round.score).toBe(0)
+  it('queues each miss once and scores only the original questions', () => {
+    const round = startRound('pinyin', 2)
+    const [first, second] = round.keys
+    function missAndCorrect() {
+      const other = round.choices.find((key) => key !== first)!
+      answerQuestion(round, 'pinyin', other)
+      answerQuestion(round, 'pinyin', other)
+      answerQuestion(round, 'pinyin')
+      expect(round.guess).toBe(other)
+      answerQuestion(round, 'pinyin', first)
+    }
 
-    const review = startRound('pinyin', 37, round.missed)
-    expect(review.keys).toEqual(round.keys)
-    expect(review.choices).toHaveLength(4)
-    answerQuestion(review, 'pinyin', review.keys[0])
-    expect(review.score).toBe(0)
-    expect(review.missed).toEqual([])
+    missAndCorrect()
+    expect(round.keys).toEqual([first, second, first])
+    answerQuestion(round, 'pinyin', second)
+    answerQuestion(round, 'pinyin')
+    const score = round.score
+    missAndCorrect()
+    expect(round.keys).toEqual([first, second, first, first])
+    answerQuestion(round, 'pinyin', first)
+    answerQuestion(round, 'pinyin')
+    expect(round.index).toBe(4)
+    expect(round.originalCount).toBe(2)
+    expect(round.correctCount).toBe(1)
+    expect(round.score).toBe(score)
   })
 
   it('ignores tone keys and awards points once for a correct first try', () => {

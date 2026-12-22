@@ -7,12 +7,12 @@ export interface IZhuyinQuizState {
   index: number
   choices: KeyType[]
   guess: KeyType | null
-  missed: KeyType[]
+  originalCount: number
+  correctCount: number
   score: number
   pausedAt?: number
   started: number
   questionStart: number
   elapsed: number
-  reviewing: boolean
   assisted: boolean
 }
