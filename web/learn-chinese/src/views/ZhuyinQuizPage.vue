@@ -21,20 +21,20 @@ main {
 }
 .container {
   min-height: 95vh;
-  padding-top: calc($header-height + 20px);
+  padding-top: calc($header-height + 32px);
   padding-bottom: 84px;
   align-items: center;
 }
 h1 {
   @mixin title 32px;
-  margin: 14px 0 28px;
+  margin: 14px 0 36px;
 }
 @media (max-height: 740px) {
   .container {
-    padding-top: calc($header-height + 8px);
+    padding-top: calc($header-height + 16px);
   }
   h1 {
-    margin: 8px 0 20px;
+    margin: 8px 0 24px;
   }
 }
 </style>

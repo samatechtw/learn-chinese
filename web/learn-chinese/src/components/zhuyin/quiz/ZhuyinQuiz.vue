@@ -195,9 +195,9 @@ button {
   background: white;
   border: 1px solid $border-light;
   border-radius: 18px;
-  padding: 26px 32px;
-  min-height: 220px;
-  gap: 18px;
+  padding: 38px 32px;
+  min-height: 264px;
+  gap: 28px;
   text-align: center;
 }
 strong {
@@ -329,7 +329,7 @@ input {
     grid-template-columns: repeat(2, 1fr);
   }
   .panel {
-    padding: 20px 16px;
+    padding: 32px 16px;
   }
   .prompt {
     font-size: 48px;
@@ -343,9 +343,9 @@ input {
 
 @media (max-height: 740px) {
   .panel {
-    min-height: 184px;
-    padding-block: 18px;
-    gap: 12px;
+    min-height: 220px;
+    padding-block: 26px;
+    gap: 20px;
   }
   .prompt {
     font-size: 48px;
@@ -353,6 +353,8 @@ input {
   .options {
     margin: 14px 0 16px;
   }
+}
+@media (max-height: 820px) {
   .keyboard :deep(.key-w) {
     height: 50px;
   }
