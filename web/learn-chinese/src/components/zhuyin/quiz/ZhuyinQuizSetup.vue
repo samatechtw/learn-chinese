@@ -70,7 +70,7 @@ const modes = [
   width: 100%;
   max-width: 620px;
   padding: 32px;
-  border: 1px solid #dce5ef;
+  border: 1px solid $border-light;
   border-radius: 18px;
   background: white;
 }
@@ -111,10 +111,10 @@ legend {
   }
   &:has(:checked) {
     background: #eff7ff;
-    border-color: #165d96;
-    box-shadow: inset 0 0 0 1px #165d96;
+    border-color: $blue;
+    box-shadow: inset 0 0 0 1px $blue;
     .sample {
-      background: #165d96;
+      background: $blue;
       color: white;
     }
   }
@@ -131,7 +131,7 @@ strong {
 }
 input {
   @mixin size 19px;
-  accent-color: #165d96;
+  accent-color: $blue;
   margin: 0;
   cursor: pointer;
 }
@@ -155,14 +155,14 @@ select {
   padding: 11px 16px;
   cursor: pointer;
   &:hover {
-    border-color: #165d96;
+    border-color: $blue;
   }
 }
 .primary {
   padding: 12px 28px;
   font-weight: 600;
-  background: #165d96;
-  border-color: #165d96;
+  background: $blue;
+  border-color: $blue;
   color: white;
   &:hover {
     background: #104e80;

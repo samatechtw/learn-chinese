@@ -1,16 +1,8 @@
 <template>
-  <div class="vocab-quiz-wrap">
+  <div class="vocab-quiz-wrap quiz-scope">
     <div class="vocab-quiz container f-col">
       <div class="header">
         <div class="title-block">
-          <PageNav
-            :nav="
-              getLanguageBreadcrumbs('vietnamese', {
-                name: navRouteName,
-                label: navLabel,
-              })
-            "
-          />
           <h1 class="hero-title">
             {{ quizTitle }}
           </h1>
@@ -77,9 +69,8 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs, shuffleArray } from '@frontend/util/misc'
+import { shuffleArray } from '@frontend/util/misc'
 import { store } from '@learn-vietnamese/store'
 import {
   IVietnameseQuizQuestion,
@@ -97,7 +88,6 @@ interface Props {
   questionMode?: VietnameseQuizMode
   title?: string
   subtitle?: string
-  routeName?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -106,13 +96,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const currentOptions = ref<string[]>([])
 const lastOptionIndex = ref<number | null>(null)
-
-const navRouteName = computed(() => {
-  if (props.routeName) return props.routeName
-  return props.questionMode === 'VietnameseToEnglish'
-    ? 'VietnameseVocabQuizReverse'
-    : 'VietnameseVocabQuiz'
-})
 
 const quizTitle = computed(() => {
   if (props.title) return props.title
@@ -129,8 +112,6 @@ const quizSubtitle = computed(() => {
   }
   return ts('vietnamese.vocab_quiz_text')
 })
-
-const navLabel = computed(() => quizTitle.value)
 
 const questionState = computed(() => {
   return store.vocab.quiz.value?.questionState ?? 'init'
@@ -353,117 +334,19 @@ watch(
 
 .vocab-quiz-wrap {
   background: radial-gradient(circle at top, #ffe8d1 0%, #fff7ed 45%, #ffffff 100%);
-  color: $text1;
 }
 .hero-title {
-  @mixin title 36px;
-  margin: 12px 0 6px 0;
   color: #c2410c;
 }
-.vocab-quiz {
-  min-height: calc(100vh - $header-height);
-  /* Keep horizontal padding from .container so content doesn't touch screen edges */
-  padding-top: calc($header-height + 16px);
-  padding-bottom: 140px;
-  align-items: stretch;
-}
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 24px;
-}
-.title-block {
-  flex: 1;
-  min-width: 260px;
-}
-.subtitle {
-  @mixin text 16px;
-  color: $text2;
-  max-width: 560px;
-}
-.meta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-}
-.pill {
+.pill:not(.score-pill) {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(194, 65, 12, 0.18);
-  border-radius: 14px;
-  padding: 12px 16px;
-  min-width: 160px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pill span {
-  @mixin title-regular 12px;
-  color: $text2;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-.pill strong {
-  @mixin title 20px;
-  color: $text1;
 }
 .score-pill {
   background: linear-gradient(135deg, #f97316, #ea580c);
-  border: none;
-  color: white;
-}
-.score-pill span {
-  color: rgba(255, 255, 255, 0.86);
-}
-.score-pill strong {
-  color: white;
-}
-.card-shell {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
 }
 .card-wrap {
-  margin-top: 0;
-  max-width: 760px;
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(194, 65, 12, 0.18);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
-  position: relative;
-}
-.init-card {
-  cursor: pointer;
-  width: 100%;
-  padding: 28px 12px;
-}
-
-@media (max-width: 720px) {
-  .vocab-quiz {
-    padding-top: calc($header-height + 12px);
-    padding-bottom: 120px;
-  }
-  .hero-title {
-    font-size: 30px;
-  }
-  .subtitle {
-    font-size: 15px;
-  }
-  .title-block {
-    min-width: 0;
-  }
-  .meta {
-    width: 100%;
-  }
-  .pill {
-    min-width: 0;
-    flex: 1;
-  }
-  .card-wrap {
-    padding: 22px 20px;
-  }
 }
 </style>

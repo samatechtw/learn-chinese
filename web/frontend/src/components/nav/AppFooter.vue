@@ -14,12 +14,12 @@ import { ts } from '../../i18n'
 @import '@theme/css/defines.postcss';
 footer {
   @mixin text 14px;
-  border-top: 1px solid #dce5ef;
-  color: #50647a;
+  border-top: 1px solid $border-light;
+  color: $text-muted;
   background: white;
 }
 .container {
-  max-width: 1040px;
+  max-width: $layout-width;
   display: flex;
   gap: 18px;
   flex-wrap: wrap;

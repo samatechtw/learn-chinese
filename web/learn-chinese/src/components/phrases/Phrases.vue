@@ -3,14 +3,6 @@
     <div class="phrases container f-col">
       <div class="header">
         <div class="title-block">
-          <PageNav
-            :nav="
-              getLanguageBreadcrumbs('chinese', {
-                name: 'ChinesePhrases',
-                label: ts('phrases.title'),
-              })
-            "
-          />
           <h1 class="hero-title">{{ ts('phrases.title') }}</h1>
           <p class="subtitle">{{ ts('phrases.subtitle') }}</p>
         </div>
@@ -74,9 +66,8 @@
 
 <script lang="ts" setup>
 import { provide, reactive, ref } from 'vue'
-import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs, shuffleArray } from '@frontend/util/misc'
+import { shuffleArray } from '@frontend/util/misc'
 import { phraseSections } from '@learn-chinese/util/phrases'
 import MoeDictionaryModal from '../vocab/MoeDictionaryModal.vue'
 import PhraseSection from './PhraseSection.vue'

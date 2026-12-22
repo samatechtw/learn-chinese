@@ -1,14 +1,6 @@
 <template>
   <main>
     <div class="container" :class="{ browsing: managing && !draft }">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', {
-            name: 'ZhuyinTyping',
-            label: ts(managing ? 'lists.title' : 'typing')!,
-          })
-        "
-      />
       <h1>{{ title }}</h1>
       <section class="lists">
         <fieldset :disabled="saving">
@@ -107,8 +99,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { rootApi } from '@frontend/api'
 import { authLink, loggedIn } from '@frontend/features'
 import { ts } from '@frontend/i18n'
-import { GroupedSelect, PageNav } from '@frontend/components/widgets'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
+import { GroupedSelect } from '@frontend/components/widgets'
 import { store } from '@learn-chinese/store'
 import {
   filterWords,
@@ -310,7 +301,7 @@ watch([mode, () => route.query.list], () => {
 @import '@theme/css/defines.postcss';
 main {
   background: $page-background;
-  color: #183452;
+  color: $text-navy;
 }
 .container {
   padding-top: calc($header-height + 24px);
@@ -332,7 +323,7 @@ h1 {
   background: white;
   border-radius: 18px;
   padding: 16px;
-  border: 1px solid #dce5ef;
+  border: 1px solid $border-light;
 }
 .lists :deep(fieldset) {
   padding: 0;
@@ -397,7 +388,7 @@ h1 {
   background: #ebf4ff;
 }
 .lists :deep(button.primary) {
-  background: #165d96;
+  background: $blue;
   color: white;
 }
 .lists :deep(button:disabled) {
@@ -476,8 +467,8 @@ h1 {
   cursor: pointer;
 
   &:checked {
-    background: #165d96;
-    border-color: #165d96;
+    background: $blue;
+    border-color: $blue;
     &::after {
       content: '';
       width: 5px;

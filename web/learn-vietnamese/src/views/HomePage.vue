@@ -1,7 +1,6 @@
 <template>
   <div class="home-wrap">
     <div class="home-hero container f-center-col">
-      <PageNav :nav="getLanguageBreadcrumbs('vietnamese')" />
       <h1 class="hero-title">
         {{ ts('vietnamese.hero') }}
       </h1>
@@ -40,8 +39,6 @@
 </template>
 
 <script lang="ts" setup>
-import { PageNav } from '@frontend/components/widgets'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { ts } from '@frontend/i18n'
 import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
 </script>
@@ -61,7 +58,7 @@ import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
 .hero-title {
   @mixin title 56px;
   margin-bottom: 16px;
-  color: #b45309;
+  color: $vietnamese;
 }
 .hero-text {
   @mixin title-thin 22px;
@@ -107,7 +104,7 @@ import { vietnameseLearningSegments } from '@learn-vietnamese/data/segments'
   @mixin title-regular 14px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #b45309;
+  color: $vietnamese;
 }
 .segment-card {
   text-align: left;

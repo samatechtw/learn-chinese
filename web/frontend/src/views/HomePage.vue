@@ -1,12 +1,7 @@
 <template>
-  <div class="home-wrap">
+  <main class="home-wrap">
     <div class="home-hero container f-center-col">
-      <h1 class="hero-title">
-        {{ ts('home.hero') }}
-      </h1>
-      <div class="hero-text">
-        {{ ts('home.hero_text') }}
-      </div>
+      <h1 class="hero-text">{{ ts('home.hero_text') }}</h1>
       <div class="language-cards">
         <router-link to="/chinese" class="language-card chinese-card">
           <div class="language-icon">&#x4E2D;</div>
@@ -20,7 +15,7 @@
         </router-link>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <script lang="ts" setup>
@@ -31,20 +26,20 @@ import { ts } from '../i18n'
 @import '@theme/css/defines.postcss';
 
 .home-wrap {
+  display: flex;
+  flex-direction: column;
   background: $page-background;
 }
 .home-hero {
-  min-height: calc(100vh - $header-height);
-  padding: 100px 0 120px;
-}
-.hero-title {
-  @mixin title 56px;
-  text-align: center;
+  flex: 1;
+  padding-top: calc($header-height + 48px);
+  padding-bottom: 96px;
 }
 .hero-text {
-  @mixin title-thin 22px;
+  @mixin title-regular 28px;
   text-align: center;
-  margin-bottom: 40px;
+  color: $text-navy;
+  margin: 0 0 32px;
 }
 .language-cards {
   display: grid;
@@ -52,7 +47,6 @@ import { ts } from '../i18n'
   gap: 32px;
   width: 100%;
   max-width: 700px;
-  padding: 0 24px;
 }
 .language-card {
   display: flex;
@@ -62,14 +56,14 @@ import { ts } from '../i18n'
   background: white;
   border: 1px solid $border1;
   border-radius: 16px;
-  text-decoration: none;
   color: inherit;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
-.language-card:hover {
+.language-card:hover,
+.language-card:focus-visible {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
@@ -86,8 +80,8 @@ import { ts } from '../i18n'
   font-weight: bold;
 }
 .language-title {
-  @mixin title 24px;
-  margin-bottom: 8px;
+  font-size: 24px;
+  margin: 20px 0 8px;
 }
 .language-desc {
   @mixin text 16px;
@@ -97,13 +91,12 @@ import { ts } from '../i18n'
 }
 @media (max-width: 620px) {
   .home-hero {
-    padding: 80px 0 100px;
-  }
-  .hero-title {
-    font-size: 42px;
+    padding-top: calc($header-height + 32px);
+    padding-bottom: 48px;
   }
   .hero-text {
-    font-size: 19px;
+    font-size: 22px;
+    margin-bottom: 24px;
   }
   .language-cards {
     grid-template-columns: 1fr;

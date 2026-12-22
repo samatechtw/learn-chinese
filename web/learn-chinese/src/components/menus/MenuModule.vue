@@ -5,11 +5,6 @@
     :style="{ '--accent': menu.color }"
   >
     <div class="menu-module container f-col">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', { name: 'MenuModule', label: menu.title })
-        "
-      />
       <header class="module-hero">
         <button
           v-if="menu.photo"
@@ -125,8 +120,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import { Modal, PageNav } from '@frontend/components/widgets'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
+import { Modal } from '@frontend/components/widgets'
 import { store } from '@learn-chinese/store'
 import { IMenu, IMenuLesson, IMenuTerm } from '@learn-chinese/types'
 import { IMenuLessonStatus, lessonStatus } from '@learn-chinese/util/menus'
@@ -315,7 +309,6 @@ watch(() => props.menu.id, closeTerm)
   margin-top: 40px;
 }
 .section-heading {
-  @mixin title 22px;
   color: $color2;
   margin: 0;
   min-height: 34px;

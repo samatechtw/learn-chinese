@@ -1,14 +1,6 @@
 <template>
   <main>
     <div class="container f-col">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', {
-            name: 'ZhuyinQuiz',
-            label: ts('zhuyin.quiz')!,
-          })
-        "
-      />
       <h1>{{ ts('zhuyin.quiz') }}</h1>
       <ZhuyinQuiz />
     </div>
@@ -16,8 +8,6 @@
 </template>
 
 <script lang="ts" setup>
-import { PageNav } from '@frontend/components/widgets'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { ts } from '@frontend/i18n'
 import ZhuyinQuiz from '../components/zhuyin/quiz/ZhuyinQuiz.vue'
 </script>
@@ -27,7 +17,7 @@ import ZhuyinQuiz from '../components/zhuyin/quiz/ZhuyinQuiz.vue'
 
 main {
   background: $page-background;
-  color: #183452;
+  color: $text-navy;
 }
 .container {
   min-height: 95vh;

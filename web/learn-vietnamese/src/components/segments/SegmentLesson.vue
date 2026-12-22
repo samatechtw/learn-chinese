@@ -1,16 +1,8 @@
 <template>
-  <div class="segment-wrap">
+  <div class="segment-wrap quiz-scope">
     <div class="segment-page container f-col">
       <div class="header">
         <div class="title-block">
-          <PageNav
-            :nav="
-              getLanguageBreadcrumbs('vietnamese', {
-                name: 'VietnameseSegmentLesson',
-                label: segment.title,
-              })
-            "
-          />
           <h1 class="hero-title">{{ segment.title }}</h1>
           <p class="subtitle">{{ segment.description }}</p>
           <p class="dialect-badge">Dialect: Northern Vietnamese</p>
@@ -131,9 +123,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import AudioButton from '@learn-vietnamese/components/shared/AudioButton.vue'
 import { ILearningSegment, ILearningSegmentQuestion } from '@learn-vietnamese/types'
 import {

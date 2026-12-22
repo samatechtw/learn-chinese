@@ -1,10 +1,23 @@
-/*
- * Lesson cards: the question, result, and summary cards shared by units and menu
- * lessons. Imported once globally; everything is under `.lesson-scope`, which also
- * lets these rules win over the older global `.card` in quiz.postcss.
- * Colors come from the accent variables (see `accent-vars` in defines.postcss).
- */
+/* Unit and menu lessons share the page layout and accent-colored cards. */
+.lesson-missing {
+  min-height: calc(100vh - $header-height);
+  padding-top: calc($header-height + 16px);
+  padding-bottom: 96px;
+  text-align: center;
+}
+
 .lesson-scope {
+  @mixin accent-page;
+
+  .lesson-content {
+    padding-top: calc($header-height + 12px);
+    padding-bottom: 120px;
+  }
+  .card-shell {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
   .card {
     width: 100%;
     max-width: 720px;
@@ -466,6 +479,10 @@
   }
 
   @media (max-width: 720px) {
+    .lesson-content {
+      padding-top: calc($header-height + 8px);
+      padding-bottom: 100px;
+    }
     .card {
       padding: 24px 20px;
       min-height: 320px;

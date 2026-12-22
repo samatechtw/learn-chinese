@@ -36,7 +36,7 @@ const showEditModal = ref(false)
   min-height: 240px;
 }
 .profile-router-tabs {
-  max-width: 1040px;
+  max-width: $layout-width;
   margin: 40px auto 0;
   padding: 0 40px;
   :deep(.router-tab-view-tabs) {

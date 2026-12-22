@@ -1,5 +1,5 @@
 <template>
-  <div class="zhuyin-typing f-col">
+  <div class="zhuyin-typing quiz-scope f-col">
     <div class="progress-wrap">
       <div>{{ ts('progress') }}</div>
       <div class="progress">
@@ -259,8 +259,17 @@ onUnmounted(() => observer.disconnect())
   width: 100%;
   align-items: center;
 }
+.progress-wrap {
+  @mixin title-regular 17px;
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+}
+.progress {
+  font-weight: 700;
+  margin-left: 6px;
+}
 .card-wrap {
-  min-height: 0;
   overflow: hidden;
   &.active {
     cursor: default;
@@ -270,8 +279,7 @@ onUnmounted(() => observer.disconnect())
   }
   max-width: 540px;
   background: white;
-  border: none;
-  box-shadow: inset 0 0 0 1px #dce5ef;
+  box-shadow: inset 0 0 0 1px $border-light;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -298,7 +306,7 @@ onUnmounted(() => observer.disconnect())
 }
 button {
   @mixin title 16px;
-  background: #165d96;
+  background: $blue;
   color: white;
   border: 0;
   border-radius: 10px;

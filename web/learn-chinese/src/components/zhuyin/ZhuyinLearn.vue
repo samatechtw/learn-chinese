@@ -1,11 +1,6 @@
 <template>
   <div class="learn-wrap">
     <div class="zhuyin-learn container f-col">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', { name: 'ZhuyinLearn', label: ts('learn')! })
-        "
-      />
       <div class="heading">
         <h1 class="hero-title">
           {{ ts('zhuyin.symbols') }}
@@ -248,11 +243,10 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ArrowShort } from '@frontend/components/svg'
-import { Checkbox, PageNav } from '@frontend/components/widgets'
+import { Checkbox } from '@frontend/components/widgets'
 import { splitChoice, type Candidate } from '@learn-chinese/util/zhuyin/dictionary'
 import { useZhuyinComposer } from './use-zhuyin-composer'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { store } from '@learn-chinese/store'
 import { ZhuyinKeyboard } from '@learn-chinese/components/widgets'
 import { zhuyinToPinyin } from '@learn-chinese/util/zhuyin'

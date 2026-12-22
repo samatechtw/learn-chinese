@@ -1,7 +1,7 @@
 <template>
   <div class="lesson-header">
     <div class="header-top">
-      <PageNav :nav="nav" />
+      <router-link :to="{ name: back }">← {{ title }}</router-link>
       <div class="header-end">
         <slot />
         <div class="lesson-badge">
@@ -20,13 +20,10 @@
 </template>
 
 <script lang="ts" setup>
-import { PageNav } from '@frontend/components/widgets'
-import { BreadcrumbItem } from '@frontend/util/misc'
-
-// Breadcrumbs, the lesson badge, and the run's progress bar.
 // The default slot holds extra header actions (e.g. an audio toggle).
 defineProps<{
-  nav: BreadcrumbItem[]
+  title: string
+  back: string
   icon: string
   badge: string
   progress?: { pct: number; text: string } | null
@@ -48,6 +45,13 @@ defineProps<{
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+}
+.header-top a {
+  @mixin title-regular 16px;
+  color: var(--accent-deep);
+  &:hover {
+    text-decoration: underline;
+  }
 }
 .header-end {
   display: flex;

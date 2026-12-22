@@ -1,84 +1,150 @@
-.card-title {
-  @mixin title 28px;
-}
-.card-text {
-  @mixin title-regular 18px;
-  margin-top: 16px;
-}
-.entry {
-  width: 100%;
-  max-width: 160px;
-  input,
-  .text {
-    border-radius: 12px;
-    height: 64px;
-    font-size: 30px;
-    text-align: center;
+:where(.quiz-scope) {
+  .card-title {
+    @mixin title 28px;
   }
-  .text {
-    @mixin title-regular 30px;
-    border: 1px solid black;
+  .card-text {
+    @mixin title-regular 18px;
+    margin-top: 16px;
+  }
+  .card {
+    height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 28px 32px;
+  }
+  .card-wrap {
+    margin-top: 16px;
+    border-radius: 18px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+  }
+
+  .continue-hint {
+    @mixin title-regular 14px;
+    color: $text3;
+    margin-top: 8px;
   }
 }
-.entry-item {
-  @mixin title-regular 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 12px;
-  height: 80px;
-  justify-content: center;
-  margin-top: 24px;
-}
 
-.progress-wrap {
-  @mixin title-regular 17px;
-  display: flex;
-  align-items: center;
-  margin-top: 12px;
-}
-.progress {
-  font-weight: 700;
-  margin-left: 6px;
-}
-.card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 32px;
-}
-.card-wrap {
-  margin-top: 16px;
-  border: 1px solid black;
-  border-radius: 18px;
-  width: 100%;
-  max-width: 400px;
-  min-height: 400px;
-  text-align: center;
-  position: relative;
-}
+.vocab-quiz-wrap {
+  color: $text1;
 
-.continue-hint {
-  @mixin title-regular 14px;
-  color: $text3;
-  margin-top: 8px;
-}
+  .chinese {
+    @mixin title 36px;
+  }
 
-.chinese {
-  @mixin title 36px;
-}
+  .pinyin {
+    @mixin title-regular 20px;
+    color: $text2;
+  }
 
-.pinyin {
-  @mixin title-regular 20px;
-  color: $text2;
-}
+  .english {
+    @mixin title-regular 18px;
+    color: $text2;
+  }
+  .hero-title {
+    @mixin title 36px;
+    margin: 12px 0 6px;
+  }
+  .vocab-quiz {
+    min-height: calc(100vh - $header-height);
+    padding-top: calc($header-height + 16px);
+    padding-bottom: 140px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .title-block {
+    flex: 1;
+    min-width: 260px;
+  }
+  .subtitle {
+    @mixin text 16px;
+    color: $text2;
+    max-width: 560px;
+  }
+  .meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .pill {
+    border-radius: 14px;
+    padding: 12px 16px;
+    min-width: 160px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pill span {
+    @mixin title-regular 12px;
+    color: $text2;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .pill strong {
+    @mixin title 20px;
+    color: $text1;
+  }
+  .score-pill {
+    color: white;
+  }
+  .score-pill span {
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .score-pill strong {
+    color: white;
+  }
+  .card-shell {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+  .card-wrap {
+    margin-top: 0;
+    max-width: 760px;
+    min-height: 400px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+  }
+  .init-card {
+    cursor: pointer;
+    width: 100%;
+    padding: 28px 12px;
+  }
 
-.english {
-  @mixin title-regular 18px;
-  color: $text2;
+  @media (max-width: 720px) {
+    .vocab-quiz {
+      padding-top: calc($header-height + 12px);
+      padding-bottom: 120px;
+    }
+    .hero-title {
+      font-size: 30px;
+    }
+    .subtitle {
+      font-size: 15px;
+    }
+    .title-block {
+      min-width: 0;
+    }
+    .meta {
+      width: 100%;
+    }
+    .pill {
+      min-width: 0;
+      flex: 1;
+    }
+    .card-wrap {
+      padding: 22px 20px;
+    }
+  }
 }

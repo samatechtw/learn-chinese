@@ -200,7 +200,7 @@ button {
   width: 100%;
   max-width: 580px;
   background: white;
-  border: 1px solid #dce5ef;
+  border: 1px solid $border-light;
   border-radius: 18px;
   padding: 26px 32px;
   min-height: 220px;
@@ -211,7 +211,7 @@ strong {
   @mixin title 20px;
 }
 .primary {
-  background: #165d96;
+  background: $blue;
   color: white;
   font-weight: 600;
   padding: 9px 20px;
@@ -245,7 +245,7 @@ label {
 }
 .reset,
 a {
-  color: #165d96;
+  color: $blue;
   border: 0;
   padding: 2px;
 }
@@ -287,7 +287,7 @@ a {
     padding: 14px 0;
     &:enabled:hover {
       background: #eff7ff;
-      border-color: #165d96;
+      border-color: $blue;
     }
     &:disabled {
       cursor: default;
@@ -324,7 +324,7 @@ label {
 }
 input {
   @mixin size 16px;
-  accent-color: #165d96;
+  accent-color: $blue;
   margin: 0;
 }
 @media (max-width: 520px) {

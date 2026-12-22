@@ -1,11 +1,9 @@
 <template>
-  <div
-    class="menu-lesson-wrap lesson-scope accent-scope"
-    :style="{ '--accent': menu.color }"
-  >
-    <div class="menu-lesson container f-col">
+  <div class="lesson-scope accent-scope" :style="{ '--accent': menu.color }">
+    <div class="lesson-content container f-col">
       <LessonHeader
-        :nav="nav"
+        back="MenuModule"
+        :title="menu.title"
         :icon="menu.icon"
         :badge="lesson.titleChinese"
         :progress="progress"
@@ -146,7 +144,6 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
 import { store } from '@learn-chinese/store'
 import {
   IMenu,
@@ -228,14 +225,6 @@ const masteryPct = computed(() =>
 
 const lessonIndex = computed(() => props.menu.lessons.indexOf(props.lesson))
 const nextLesson = computed(() => props.menu.lessons[lessonIndex.value + 1])
-
-const nav = computed(() => [
-  ...getLanguageBreadcrumbs('chinese', {
-    name: 'MenuModule',
-    label: props.menu.titleChinese,
-  }),
-  { label: props.lesson.title },
-])
 
 const progress = computed(() =>
   runner.phase === 'init' || runner.phase === 'complete'
@@ -342,20 +331,6 @@ watch(
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
-.menu-lesson-wrap {
-  @mixin accent-page;
-}
-.menu-lesson {
-  padding-top: calc($header-height + 12px);
-  padding-bottom: 140px;
-  align-items: stretch;
-}
-.card-shell {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
 .audio-toggle {
   @mixin pill-button;
   padding: 6px 12px;
@@ -402,9 +377,6 @@ watch(
 }
 
 @media (max-width: 720px) {
-  .menu-lesson {
-    padding-top: calc($header-height + 8px);
-  }
   .card-shell :deep(.sheet-card) {
     padding-left: 8px;
     padding-right: 8px;

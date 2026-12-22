@@ -1,16 +1,8 @@
 <template>
-  <div class="vocab-quiz-wrap">
+  <div class="vocab-quiz-wrap quiz-scope">
     <div class="vocab-quiz container f-col">
       <div class="header">
         <div class="title-block">
-          <PageNav
-            :nav="
-              getLanguageBreadcrumbs('chinese', {
-                name: 'VocabQuiz',
-                label: ts('vocab.quiz'),
-              })
-            "
-          />
           <h1 class="hero-title">
             {{ ts('vocab.quiz') }}
           </h1>
@@ -90,9 +82,8 @@ import {
   VocabQuestionType,
   IVocabQuizQuestion,
 } from '@learn-chinese/types'
-import { PageNav } from '@frontend/components/widgets'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs, shuffleArray } from '@frontend/util/misc'
+import { shuffleArray } from '@frontend/util/misc'
 import { hsk1 } from '@learn-chinese/util/characters'
 import MoeDictionaryModal from '../MoeDictionaryModal.vue'
 import VocabQuizActive from './VocabQuizActive.vue'
@@ -347,123 +338,25 @@ onMounted(() => {
 
 .vocab-quiz-wrap {
   background: $page-background;
-  color: $text1;
 }
 .hero-title {
-  @mixin title 36px;
-  margin: 12px 0 6px 0;
   color: $color2;
 }
-.vocab-quiz {
-  min-height: calc(100vh - $header-height);
-  /* Keep horizontal padding from .container so content doesn't touch screen edges */
-  padding-top: calc($header-height + 16px);
-  padding-bottom: 140px;
-  align-items: stretch;
-}
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 24px;
-}
-.title-block {
-  flex: 1;
-  min-width: 260px;
-}
-.subtitle {
-  @mixin text 16px;
-  color: $text2;
-  max-width: 560px;
-}
-.meta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-}
-.pill {
+.pill:not(.score-pill) {
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(50, 130, 184, 0.18);
-  border-radius: 14px;
-  padding: 12px 16px;
-  min-width: 160px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pill span {
-  @mixin title-regular 12px;
-  color: $text2;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-.pill strong {
-  @mixin title 20px;
-  color: $text1;
 }
 .score-pill {
   background: linear-gradient(135deg, #3282b8, #5db8ff);
-  border: none;
-  color: white;
-}
-.score-pill span {
-  color: rgba(255, 255, 255, 0.86);
-}
-.score-pill strong {
-  color: white;
-}
-.card-shell {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
 }
 .card-wrap {
-  margin-top: 0;
-  max-width: 760px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(50, 130, 184, 0.2);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
-  position: relative;
-}
-.init-card {
-  cursor: pointer;
-  width: 100%;
-  padding: 28px 12px;
 }
 .dictionary-lookup {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 2;
-}
-
-@media (max-width: 720px) {
-  .vocab-quiz {
-    padding-top: calc($header-height + 12px);
-    padding-bottom: 120px;
-  }
-  .hero-title {
-    font-size: 30px;
-  }
-  .subtitle {
-    font-size: 15px;
-  }
-  .title-block {
-    min-width: 0;
-  }
-  .meta {
-    width: 100%;
-  }
-  .pill {
-    min-width: 0;
-    flex: 1;
-  }
-  .card-wrap {
-    padding: 22px 20px;
-  }
 }
 </style>

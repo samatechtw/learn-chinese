@@ -22,27 +22,4 @@ watchAuthRedirect()
 @import '@theme/css/auth.postcss';
 @import '@theme/css/quiz.postcss';
 @import '@theme/css/lesson.postcss';
-
-html,
-body {
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  color: black;
-  background: $color5;
-  * {
-    box-sizing: border-box;
-  }
-}
-body {
-  background: $color1;
-}
-
-#app {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  position: relative;
-  overflow: hidden;
-}
 </style>

@@ -210,7 +210,7 @@ button,
   padding: 10px 14px;
   border-radius: 9px;
   cursor: pointer;
-  color: #183452;
+  color: $text-navy;
   font: inherit;
   text-align: left;
 }
@@ -249,7 +249,7 @@ small {
 svg {
   @mixin size 16px;
   flex: none;
-  color: #165d96;
+  color: $blue;
 }
 span + svg {
   margin-left: auto;
