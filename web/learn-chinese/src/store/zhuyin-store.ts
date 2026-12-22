@@ -1,72 +1,77 @@
-import { IBasicCardStats, KeyType } from '@frontend/types'
-import {
-  IZhuyinQuizDifficulty,
-  IZhuyinQuizHighScore,
-  IZhuyinQuizOptions,
-  IZhuyinQuizRecord,
-  IZhuyinQuizState,
-} from '@learn-chinese/types'
-import { zhuyinSymbols } from '@learn-chinese/util/zhuyin'
 import { LocalStoragePlugin, useModule } from '@samatech/vue-store'
+import type { IZhuyinQuizState, QuizMode } from '@learn-chinese/types'
+import { answerQuestion, quizKeys, startRound } from '@learn-chinese/util/zhuyin/quiz'
+import type { KeyType } from '@frontend/types'
 
 export interface IZhuyinState {
-  cardStats: Record<string, IBasicCardStats>
-  quizOptions: IZhuyinQuizOptions
-  quiz: IZhuyinQuizState | null
-  quizHighScore: IZhuyinQuizHighScore
-  quizDifficulty: IZhuyinQuizDifficulty
-  quizPlays: number
+  mode: QuizMode
+  rounds: Partial<Record<QuizMode, IZhuyinQuizState>>
+  count: number
+  quizHighScore: Record<string, number>
+  hideKeyboard: boolean
+  showPinyin: boolean
 }
 
-const defaultQuiz = (): IZhuyinQuizState => {
-  return {
-    index: 0,
-    symbolKeys: Object.keys(zhuyinSymbols) as KeyType[],
-    incorrect: [],
-    score: 0,
-    quizStart: Date.now(),
-    quizEnd: 0,
-    questionStart: Date.now(),
-    questionTime: 0,
-    questionState: 'init',
-    cheated: false,
-    reviewing: true,
-  }
+function scoreKey(mode: QuizMode, count: number) {
+  const size = count === quizKeys.length ? 'all' : String(count)
+  return mode === 'zhuyin' ? size : 'pinyin-' + size
 }
 
 const getters = (state: IZhuyinState) => ({
-  quizRecord: (): IZhuyinQuizRecord => ({
-    highScore: state.quizHighScore,
-    difficulty: state.quizDifficulty,
-    plays: state.quizPlays,
-  }),
+  round: () => state.rounds[state.mode],
+  highScore: () =>
+    state.quizHighScore[
+      scoreKey(state.mode, state.rounds[state.mode]?.keys.length ?? state.count)
+    ] ?? 0,
 })
 
 const mutations = (state: IZhuyinState) => ({
-  setStats(id: string, stats: IBasicCardStats) {
-    state.cardStats[id] = stats
+  selectMode(mode: QuizMode) {
+    state.mode = mode
   },
-  setQuizOptions(options: Partial<IZhuyinQuizOptions>) {
-    state.quizOptions = { ...state.quizOptions, ...options }
+  pause() {
+    const current = state.rounds[state.mode]
+    if (current) current.pausedAt = Date.now()
   },
-  clearQuiz() {
-    state.quiz = null
-  },
-  quizComplete() {
-    const cheated = state.quiz?.cheated
-    const count = state.quizOptions.count
-    const highScore = state.quizHighScore[count] ?? 0
-    const score = state.quiz?.score ?? 0
-    const prev = state.quiz ?? defaultQuiz()
-    state.quiz = { ...prev, questionState: 'complete', quizEnd: Date.now() }
-    if (!cheated && score > highScore) {
-      state.quizHighScore[count] = score
+  resume() {
+    const next = state.rounds[state.mode]
+    if (next?.pausedAt) {
+      const pause = Date.now() - next.pausedAt
+      next.started += pause
+      next.questionStart += pause
+      delete next.pausedAt
     }
-    state.quizPlays = state.quizPlays + 1
   },
-  setQuiz(quiz: Partial<IZhuyinQuizState>) {
-    const prev = state.quiz ?? defaultQuiz()
-    state.quiz = { ...prev, ...quiz }
+  setCount(count: number) {
+    state.count = count
+  },
+  toggleKeyboard() {
+    state.hideKeyboard = !state.hideKeyboard
+  },
+  togglePinyin() {
+    state.showPinyin = !state.showPinyin
+    const round = state.rounds.zhuyin
+    if (round && state.showPinyin) round.assisted = true
+  },
+  reset() {
+    delete state.rounds[state.mode]
+    if (state.mode === 'zhuyin') state.showPinyin = false
+  },
+  start(review = false) {
+    const missed = review ? state.rounds[state.mode]?.missed : undefined
+    if (review && !missed?.length) return
+    state.rounds[state.mode] = startRound(state.mode, state.count, missed)
+    if (state.mode === 'zhuyin') state.showPinyin = false
+  },
+  answer(key?: KeyType) {
+    const round = state.rounds[state.mode]
+    if (!round) return
+    answerQuestion(round, state.mode, key)
+
+    if (round.index === round.keys.length && !round.assisted && !round.reviewing) {
+      const id = scoreKey(state.mode, round.keys.length)
+      state.quizHighScore[id] = Math.max(state.quizHighScore[id] ?? 0, round.score)
+    }
   },
 })
 
@@ -76,20 +81,14 @@ export const zhuyinModule = useModule<
   ReturnType<typeof mutations>
 >({
   name: 'zhuyin-store',
-  version: 11,
+  version: 12,
   stateInit: () => ({
-    cardStats: {},
-    quizOptions: {
-      reverse: false,
-      order: 'random',
-      hideKeyboard: false,
-      count: 'all',
-      cheating: false,
-    },
-    quiz: null,
+    mode: 'zhuyin',
+    rounds: {},
+    count: quizKeys.length,
     quizHighScore: {},
-    quizDifficulty: {},
-    quizPlays: 0,
+    hideKeyboard: false,
+    showPinyin: false,
   }),
   getters,
   mutations,

@@ -1,284 +1,384 @@
 <template>
-  <div class="zhuyin-quiz-wrap">
-    <div class="zhuyin-quiz container f-col">
-      <PageNav
-        :nav="
-          getLanguageBreadcrumbs('chinese', {
-            name: 'ZhuyinQuiz',
-            label: ts('zhuyin.quiz'),
-          })
-        "
-      />
-      <h1 class="hero-title">
-        {{ ts('zhuyin.quiz') }}
-      </h1>
-      <div class="progress-wrap">
-        <div>{{ ts('progress') }}</div>
-        <div class="progress">
-          {{ `${index} / ${symbolKeys.length}` }}
+  <ZhuyinQuizSetup v-if="!round || round.pausedAt" />
+  <section v-else class="panel" aria-live="polite">
+    <template v-if="!target">
+      <strong
+        >{{ ts('quiz_complete') }} ·
+        {{ roundTime(round.questionStart - round.started) }}s</strong
+      >
+      <div class="result">
+        {{ correctCount }} / {{ round.keys.length }} ·
+        {{ Math.round((100 * correctCount) / round.keys.length) }}%
+      </div>
+      <div v-if="!round.reviewing">
+        {{ ts('score') }} {{ round.score }} ·
+        <template v-if="round.assisted">{{ ts('zhuyin.assisted') }}</template>
+        <template v-else>{{ ts('high_score') }} {{ quiz.highScore.value }}</template>
+      </div>
+      <div class="actions">
+        <button v-if="round.missed.length" class="primary" @click="quiz.start(true)">
+          {{ ts('review_missed') }} ({{ round.missed.length }})
+        </button>
+        <button @click="quiz.reset()">{{ ts('restart') }}</button>
+        <router-link :to="{ name: 'ChineseHome' }">{{ ts('back') }}</router-link>
+      </div>
+    </template>
+    <template v-else>
+      <div class="status">
+        <span>{{ round.index + 1 }} / {{ round.keys.length }}</span>
+        <div class="track">
+          <div
+            :style="{
+              width: ((round.index + Number(!!guess)) / round.keys.length) * 100 + '%',
+            }"
+          />
         </div>
+        <span>{{
+          round.reviewing ? ts('zhuyin.review') : ts('score') + ' ' + round.score
+        }}</span>
+        <button class="reset" @click="quiz.pause()">{{ ts('zhuyin.setup') }}</button>
       </div>
-      <div class="card-wrap f-center-col" @click="checkInactive">
-        <Transition name="fade" mode="out-in">
-          <div v-if="questionState === 'init'" class="card">
-            <div class="card-title">
-              {{ ts('start_quiz') }}
-            </div>
-            <div class="card-text">
-              {{ ts('continue') }}
-            </div>
-          </div>
-          <ZhuyinQuizCorrect
-            v-else-if="questionState === 'correct'"
-            :symbol="entry.s"
-            class="card"
-          />
-          <ZhuyinQuizIncorrect
-            v-else-if="questionState === 'incorrect'"
-            :entry="entry"
-            :card="card"
-            class="card"
-          />
-          <ZhuyinQuizComplete
-            v-else-if="questionState === 'complete'"
-            :symbolKeys="symbolKeys"
-            class="card"
-            @restart="restartQuiz"
-            @review="reviewMissed"
-          />
-          <ZhuyinQuizActive
-            v-else-if="questionState === 'active'"
-            :symbol="entry?.s"
-            :card="card"
-            class="card"
-            @setAnswer="setAnswer"
-          />
-        </Transition>
+      <div class="prompt">
+        {{ reverse ? target.s : target.p }}
+        <template v-if="guess">
+          <span class="arrow">→</span>
+          <span class="right">{{ reverse ? target.p : target.s }}</span>
+        </template>
       </div>
-      <ZhuyinQuizOptions />
-      <ZhuyinKeyboard
-        v-if="!store.zhuyin.quizOptions.value.hideKeyboard"
-        class="quiz-keyboard"
-        :showPinyin="showPinyin"
-        :hideZhuyin="store.zhuyin.quizOptions.value.reverse"
-        @press="setAnswer"
-      />
+      <div class="feedback">
+        <template v-if="correct">
+          <span class="right">{{ ts('correct') }} · {{ roundTime(round.elapsed) }}s</span>
+          <button class="primary" @click="quiz.answer()">
+            {{
+              ts(
+                round.index + 1 === round.keys.length
+                  ? 'zhuyin.results'
+                  : 'zhuyin.next_question',
+              )
+            }}
+            →
+          </button>
+        </template>
+        <template v-else-if="guess">
+          <span class="wrong">✕ {{ guess.s }} = {{ guess.p }}</span>
+          <span
+            >{{ ts('zhuyin.correction') }}
+            <b>{{ reverse ? target.p : target.s }}</b></span
+          >
+        </template>
+        <span v-else>{{ instruction }}</span>
+      </div>
+      <div v-if="reverse" class="choices">
+        <button
+          v-for="(key, i) in round.choices"
+          :key="key"
+          :disabled="!!guess && (correct || key !== answer)"
+          :class="{
+            match: guess && key === answer,
+            miss: !correct && key === round.guess,
+          }"
+          @click="quiz.answer(key)"
+        >
+          <small>{{ i + 1 }}</small>{{ zhuyinSymbols[key]!.p }}
+        </button>
+      </div>
+    </template>
+  </section>
+  <template v-if="!reverse && target && !round?.pausedAt">
+    <div class="options">
+      <label
+        ><input
+          type="checkbox"
+          :checked="quiz.hideKeyboard.value"
+          @change="quiz.toggleKeyboard()"
+        />{{ ts('hide_keyboard') }}</label
+      >
+      <label v-if="!quiz.hideKeyboard.value"
+        ><input
+          type="checkbox"
+          :checked="quiz.showPinyin.value"
+          @change="quiz.togglePinyin()"
+        />{{ ts('zhuyin.keyboard_pinyin') }}</label
+      >
     </div>
-  </div>
+    <ZhuyinKeyboard
+      class="keyboard"
+      v-if="!quiz.hideKeyboard.value"
+      :showPinyin="quiz.showPinyin.value"
+      :highlight="guess ? target.s : undefined"
+      @press="onPress"
+    />
+  </template>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue'
-import { store } from '@learn-chinese/store'
-import { ICardQuestion, KeyType } from '@frontend/types'
-import { IZhuyinKeyInfo, IZhuyinQuizState } from '@learn-chinese/types'
-import { zhuyinSymbols } from '@learn-chinese/util/zhuyin'
-import { shuffleArray } from '@frontend/util/misc'
-import { PageNav } from '@frontend/components/widgets'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { ts } from '@frontend/i18n'
-import { getLanguageBreadcrumbs } from '@frontend/util/misc'
+import type { KeyType } from '@frontend/types'
+import { roundTime } from '@frontend/util/misc'
 import { ZhuyinKeyboard } from '@learn-chinese/components/widgets'
-import ZhuyinQuizCorrect from './ZhuyinQuizCorrect.vue'
-import ZhuyinQuizIncorrect from './ZhuyinQuizIncorrect.vue'
-import ZhuyinQuizComplete from './ZhuyinQuizComplete.vue'
-import ZhuyinQuizActive from './ZhuyinQuizActive.vue'
-import ZhuyinQuizOptions from './ZhuyinQuizOptions.vue'
+import { store } from '@learn-chinese/store'
+import { zhuyinSymbols } from '@learn-chinese/util/zhuyin'
+import { quizKeys } from '@learn-chinese/util/zhuyin/quiz'
+import ZhuyinQuizSetup from './ZhuyinQuizSetup.vue'
 
-const entry = ref()
+const quiz = store.zhuyin
+const { round } = quiz
+const reverse = computed(() => quiz.mode.value === 'pinyin')
+const instruction = computed(() =>
+  ts(reverse.value ? 'zhuyin.find_sound' : 'zhuyin.find_symbol'),
+)
+const answer = computed(() => round.value?.keys[round.value.index])
+const target = computed(() => answer.value && zhuyinSymbols[answer.value])
+const guess = computed(() => round.value?.guess && zhuyinSymbols[round.value.guess])
+const correct = computed(() => !!guess.value && round.value?.guess === answer.value)
+const correctCount = computed(() =>
+  round.value ? round.value.keys.length - round.value.missed.length : 0,
+)
 
-const showPinyin = computed(() => {
-  return store.zhuyin.quizOptions.value.cheating || store.zhuyin.quizOptions.value.reverse
-})
-
-const questionState = computed(() => {
-  return store.zhuyin.quiz.value?.questionState ?? 'init'
-})
-
-const index = computed(() => {
-  if (store.zhuyin.quiz.value?.questionState === 'complete') {
-    return symbolKeys.value.length
-  }
-  return store.zhuyin.quiz.value?.index ?? 0
-})
-
-const symbolKeys = computed(() => {
-  return (store.zhuyin.quiz.value?.symbolKeys ?? Object.keys(zhuyinSymbols)) as KeyType[]
-})
-
-const currentKey = computed(() => {
-  const ind =
-    index.value >= symbolKeys.value.length ? symbolKeys.value.length - 1 : index.value
-  return symbolKeys.value[ind] as KeyType
-})
-
-const card = computed<ICardQuestion>(() => {
-  const symbol = zhuyinSymbols[currentKey.value] as IZhuyinKeyInfo
-  const reverse = store.zhuyin.quizOptions.value.reverse
-  return {
-    question: reverse ? symbol.s : symbol.p,
-    answer: reverse ? symbol.p : symbol.s,
-    audio: symbol.audio,
-  }
-})
-
-const startQuestion = () => {
-  entry.value = undefined
-  const now = Date.now()
-  const state: Partial<IZhuyinQuizState> = {
-    questionState: 'active',
-    questionStart: now,
-  }
-  if (questionState.value === 'init') {
-    state.quizStart = now
-  } else {
-    state.index = index.value + 1
-  }
-  store.zhuyin.setQuiz(state)
+function onPress(key: KeyType, event?: KeyboardEvent) {
+  if (!event) quiz.answer(key)
 }
 
-const recordCorrect = () => {
-  const reviewing = store.zhuyin.quiz.value?.reviewing
-  const prevScore = store.zhuyin.quiz.value?.score ?? 0
-  const questionTime = Date.now() - (store.zhuyin.quiz.value?.questionStart ?? 0)
-  let score = 5
-  if (questionTime < 1000) {
-    score += 5
-  } else if (questionTime < 2000) {
-    score += 4
-  } else if (questionTime < 3000) {
-    score += 3
-  } else if (questionTime < 4000) {
-    score += 2
-  } else if (questionTime < 5000) {
-    score += 1
-  }
-  store.zhuyin.setQuiz({
-    score: reviewing ? prevScore : prevScore + score,
-    questionTime,
-    questionState: 'correct',
-  })
-}
-
-const recordIncorrect = (key: KeyType) => {
-  const incorrect = [...(store.zhuyin.quiz.value?.incorrect ?? [])]
-  incorrect.push(currentKey.value)
-  const questionTime = Date.now() - (store.zhuyin.quiz.value?.questionStart ?? 0)
-  store.zhuyin.setQuiz({ incorrect, questionTime, questionState: 'incorrect' })
-}
-
-const getAnswer = (symbol: IZhuyinKeyInfo) => {
-  const reverse = store.zhuyin.quizOptions.value.reverse
-  return reverse ? symbol.p : symbol.s
-}
-
-// Returns true if there is no active question
-// Starts question if inactive and not complete.
-// Completes quiz if inactive and last question has been answered.
-// If the current question was incorrect, the answer must be entered to continue.
-const checkInactive = (char?: string): boolean => {
-  const isLast = index.value >= symbolKeys.value.length - 1
-
-  if (char === 'Meta' || char === 'Tab' || questionState.value === 'complete') {
-    return true
-  } else if (questionState.value !== 'active' && isLast) {
-    // Finish the quiz if the answer was correct or the right key is pressed
-    if (questionState.value === 'correct' || char === currentKey.value) {
-      store.zhuyin.quizComplete()
-    }
-    return true
-  } else if (questionState.value === 'correct' || questionState.value === 'init') {
-    startQuestion()
-    return true
-  } else if (questionState.value === 'incorrect') {
-    // Must enter the correct key to continue after a wrong answer
-    if (char === currentKey.value) {
-      startQuestion()
-    }
-    return true
-  }
-  return false
-}
-
-const setAnswer = (char: string, event?: KeyboardEvent) => {
-  if (event?.metaKey || checkInactive(char)) {
+function onKeydown(event: KeyboardEvent) {
+  if (
+    !target.value ||
+    round.value?.pausedAt ||
+    event.repeat ||
+    event.isComposing ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.defaultPrevented
+  ) {
     return
   }
-  const key = char as KeyType
-  const symbol = zhuyinSymbols[key]
-  if (!symbol) {
+  const element = event.target
+  const proceed = event.key === 'Enter' || event.key === ' '
+  if (
+    element instanceof Element &&
+    (element.closest('select, textarea, [contenteditable], input:not([type=checkbox])') ||
+      (proceed && element.closest('button, a, input')))
+  ) {
     return
   }
-  entry.value = symbol
-  if (getAnswer(symbol) === card.value.answer) {
-    recordCorrect()
-  } else {
-    recordIncorrect(key)
+
+  const key = event.key.toLowerCase() as KeyType
+  const choice = reverse.value ? round.value?.choices[Number(key) - 1] : key
+  if (!proceed && (!choice || !quizKeys.includes(choice))) return
+  if (correct.value || !proceed) {
+    event.preventDefault()
+    quiz.answer(proceed ? undefined : choice)
   }
 }
 
-const reviewMissed = () => {
-  const incorrect = store.zhuyin.quiz.value?.incorrect
-  if (incorrect?.length) {
-    entry.value = undefined
-    store.zhuyin.setQuiz({
-      index: 0,
-      symbolKeys: [...incorrect],
-      incorrect: [],
-      questionState: 'active',
-      questionStart: Date.now(),
-      reviewing: true,
-    })
-  }
-}
-
-const restartQuiz = () => {
-  const order = store.zhuyin.quizOptions.value.order
-  let symbolKeys = Object.keys(zhuyinSymbols).filter(
-    (s) => !['3', '4', '6', '7'].includes(s),
-  ) as KeyType[]
-  if (order === 'random') {
-    symbolKeys = shuffleArray(symbolKeys)
-  } else {
-    const d = store.zhuyin.quizDifficulty.value
-    symbolKeys = symbolKeys.sort((a, b) => (d[a] ?? 0) - (d[b] ?? 0))
-  }
-  const limit = store.zhuyin.quizOptions.value.count || 'all'
-  if (limit !== 'all') {
-    symbolKeys = symbolKeys.slice(0, parseInt(limit))
-  }
-  store.zhuyin.setQuizOptions({ cheating: false })
-  store.zhuyin.setQuiz({
-    index: 0,
-    symbolKeys,
-    incorrect: [],
-    score: 0,
-    questionState: 'init',
-    quizStart: Date.now(),
-    cheated: false,
-    reviewing: false,
-  })
-}
-
-onMounted(() => {
-  if (!store.zhuyin.quiz.value) {
-    restartQuiz()
-  }
-})
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 </script>
 
 <style lang="postcss" scoped>
 @import '@theme/css/defines.postcss';
 
-.zhuyin-quiz-wrap {
-  background: $page-background;
-}
-.hero-title {
-  @mixin title 32px;
-  margin: 16px 0 0 0;
-}
-.zhuyin-quiz {
-  min-height: calc(100vh - $header-height);
-  padding: calc($header-height + 40px) 0 160px;
+.panel,
+.options {
+  @mixin title-regular 15px;
+  display: flex;
   align-items: center;
+  justify-content: center;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #cad9e7;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.panel {
+  flex-direction: column;
+  width: 100%;
+  max-width: 580px;
+  background: white;
+  border: 1px solid #dce5ef;
+  border-radius: 18px;
+  padding: 26px 32px;
+  min-height: 220px;
+  gap: 18px;
+  text-align: center;
+}
+strong {
+  @mixin title 20px;
+}
+.primary {
+  background: #165d96;
+  color: white;
+  font-weight: 600;
+  padding: 9px 20px;
+  &:hover {
+    background: #104e80;
+  }
+}
+.status,
+.actions,
+.feedback,
+label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.status {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  flex: 1;
+  height: 6px;
+  border-radius: 8px;
+  background: #e4edf5;
+  div {
+    background: #3282b8;
+    border-radius: inherit;
+    height: 100%;
+  }
+}
+.reset,
+a {
+  color: #165d96;
+  border: 0;
+  padding: 2px;
+}
+.prompt,
+.result {
+  @mixin title 56px;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.arrow {
+  font-size: 28px;
+  color: #7a93aa;
+}
+.result {
+  font-size: 32px;
+}
+.feedback {
+  min-height: 40px;
+  color: #46617c;
+}
+.right {
+  color: #107149;
+}
+.wrong {
+  white-space: nowrap;
+  color: #ad3636;
+}
+.choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 6px;
+  button {
+    @mixin title 24px;
+    position: relative;
+    padding: 14px 0;
+    &:enabled:hover {
+      background: #eff7ff;
+      border-color: #165d96;
+    }
+    &:disabled {
+      cursor: default;
+    }
+    &.match {
+      background: #e5f7ef;
+      border-color: #239464;
+      color: #107149;
+    }
+    &.miss {
+      background: #fff3f3;
+      border-color: #d47878;
+      color: #ad3636;
+    }
+  }
+  small {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 12px;
+    color: #536f87;
+  }
+}
+.actions {
+  flex-wrap: wrap;
+}
+.options {
+  gap: 18px;
+  margin: 14px 0 18px;
+}
+label {
+  gap: 6px;
+  cursor: pointer;
+}
+input {
+  @mixin size 16px;
+  accent-color: #165d96;
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .options,
+  .status {
+    font-size: 14px;
+  }
+  .choices {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .panel {
+    padding: 20px 16px;
+  }
+  .prompt {
+    font-size: 48px;
+    gap: 10px;
+  }
+  .options {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 740px) {
+  .panel {
+    min-height: 184px;
+    padding-block: 18px;
+    gap: 12px;
+  }
+  .prompt {
+    font-size: 48px;
+  }
+  .options {
+    margin: 14px 0 16px;
+  }
+  .keyboard :deep(.key-w) {
+    height: 50px;
+  }
+}
+@media (max-width: 760px) {
+  .keyboard {
+    width: calc(100% + 32px);
+    max-width: 98vw;
+  }
+  .keyboard :deep(.k-) {
+    position: relative;
+    inset: auto;
+  }
+  .keyboard :deep(.p) {
+    font-size: 12px;
+  }
+  .keyboard :deep(.key-w) {
+    margin-right: 4px;
+    min-width: 0;
+  }
 }
 </style>

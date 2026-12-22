@@ -1,37 +1,18 @@
-import { KeyType, QuestionState } from '@frontend/types'
+import type { KeyType } from '@frontend/types'
 
-export type QuizOrder = 'random' | 'difficult'
-
-export type ZhuyinQuizCount = 'all' | '5' | '10' | '15' | '20' | '30'
-
-export interface IZhuyinQuizOptions {
-  // If true, show Zhuyin and select the matching Pinyin key
-  reverse: boolean
-  hideKeyboard: boolean
-  order: QuizOrder
-  count: ZhuyinQuizCount
-  cheating: boolean
-}
+export type QuizMode = 'zhuyin' | 'pinyin'
 
 export interface IZhuyinQuizState {
+  keys: KeyType[]
   index: number
-  symbolKeys: KeyType[]
-  incorrect: KeyType[]
+  choices: KeyType[]
+  guess: KeyType | null
+  missed: KeyType[]
   score: number
-  quizStart: number
-  quizEnd: number
+  pausedAt?: number
+  started: number
   questionStart: number
-  questionTime: number
-  questionState: QuestionState
-  cheated: boolean
+  elapsed: number
   reviewing: boolean
-}
-
-export type IZhuyinQuizDifficulty = Partial<Record<KeyType, number>>
-export type IZhuyinQuizHighScore = Partial<Record<ZhuyinQuizCount, number>>
-
-export interface IZhuyinQuizRecord {
-  highScore: IZhuyinQuizHighScore
-  difficulty: IZhuyinQuizDifficulty
-  plays: number
+  assisted: boolean
 }

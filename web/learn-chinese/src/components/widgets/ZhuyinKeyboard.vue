@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="zhuyin-keyboard f-col"
-    :class="{ 'hide-zhuyin': hideZhuyin, 'with-controls': !!$slots.default }"
-  >
+  <div class="zhuyin-keyboard f-col" :class="{ 'with-controls': !!$slots.default }">
     <div v-for="(row, index) in keyLayout" :class="`row row${index}`">
       <div
         v-for="key in row"
@@ -44,7 +41,6 @@ const emit = defineEmits<{
 }>()
 defineProps<{
   showPinyin?: boolean
-  hideZhuyin?: boolean
   highlight?: string
 }>()
 
@@ -108,15 +104,6 @@ $marginH: 8px;
 .zhuyin-keyboard {
   width: 100%;
   align-items: center;
-  &.hide-zhuyin {
-    .s {
-      display: none;
-    }
-    .p {
-      font-size: 20px;
-      position: relative;
-    }
-  }
 }
 .row {
   display: flex;
