@@ -4,7 +4,7 @@
       <span lang="zh-Hant">{{ word.reading }}</span>
       <span>{{ pinyin }}</span>
     </div>
-    <div v-if="word.meaning" class="meaning">{{ word.meaning }}</div>
+    <div v-if="meaning" class="meaning">{{ meaning }}</div>
     <div class="feedback">
       <strong>✓ {{ ts('correct') }} ({{ questionTime }}s)</strong>
       <span>{{ ts('zhuyin.next') }}</span>
@@ -17,9 +17,11 @@ import { computed } from 'vue'
 import { store } from '@learn-chinese/store'
 import { roundTime } from '@frontend/util/misc'
 import type { Word } from '@learn-chinese/util/word-lists'
+import { wordMeaning } from '@learn-chinese/util/word-meanings'
 import { ts } from '@frontend/i18n'
 
-defineProps<{ word: Word; pinyin: string }>()
+const props = defineProps<{ word: Word; pinyin: string }>()
+const meaning = computed(() => wordMeaning(props.word))
 
 const questionTime = computed(() =>
   roundTime(store.typing.state.value?.questionTime ?? 0),

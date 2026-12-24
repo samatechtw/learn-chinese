@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/browser/esm/sync'
+import { wordMeaning } from './word-meanings'
 import { loadZhuyinDictionary } from './zhuyin/dictionary'
 import { pinyinToZhuyin, zhuyinToPinyin } from './zhuyin/pinyin-to-zhuyin'
 
@@ -101,11 +102,11 @@ export function filterWords<T extends Word>(words: T[], filter: string): T[] {
   if (!query) return words
   const pinyin = plainPinyin(query)
   return words.filter(
-    ({ word, reading, meaning }) =>
-      word.toLowerCase().includes(query) ||
-      meaning.toLowerCase().includes(query) ||
-      reading.includes(query) ||
-      (pinyin.length > 0 && plainPinyin(zhuyinToPinyin(reading)).includes(pinyin)),
+    (item) =>
+      item.word.toLowerCase().includes(query) ||
+      wordMeaning(item).toLowerCase().includes(query) ||
+      item.reading.includes(query) ||
+      (pinyin.length > 0 && plainPinyin(zhuyinToPinyin(item.reading)).includes(pinyin)),
   )
 }
 

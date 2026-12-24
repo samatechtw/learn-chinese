@@ -1,3 +1,5 @@
+import { fetchDictionary } from './fetch-dictionary'
+
 export interface Candidate {
   word: string
   reading: string
@@ -141,12 +143,8 @@ export class ZhuyinDictionary {
 let pending: Promise<ZhuyinDictionary> | undefined
 
 export function loadZhuyinDictionary() {
-  pending ??= fetch('/zhuyin/mcbopomofo-3.1.1.gz')
-    .then(async (response) => {
-      if (!response.ok || !response.body) throw new Error('Dictionary unavailable')
-      const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-      return new ZhuyinDictionary(await new Response(stream).text())
-    })
+  pending ??= fetchDictionary('mcbopomofo-3.1.1.gz')
+    .then((entries) => new ZhuyinDictionary(entries))
     .catch((error) => {
       pending = undefined
       throw error

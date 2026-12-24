@@ -44,7 +44,10 @@
       @keydown.ctrl.enter.prevent="add()"
       @keydown.meta.enter.prevent="add()"
     />
-    <small>{{ ts('lists.help') }}</small>
+    <small>
+      {{ ts('lists.help') }}
+      <a href="/zhuyin/meanings.txt" target="_blank" rel="noopener">CC-CEDICT</a>
+    </small>
     <div class="actions">
       <button :disabled="busy || !text.trim()" @click="add()">
         {{ ts('lists.add') }}
@@ -127,7 +130,8 @@
         <input
           v-model.trim="item.meaning"
           :aria-label="'Meaning of ' + item.word"
-          :placeholder="ts('lists.meaning')"
+          :placeholder="wordMeaning(item) || ts('lists.meaning')"
+          :title="wordMeaning(item)"
           maxlength="200"
         />
         <button
@@ -177,6 +181,7 @@ import {
   type Word,
   type WordList,
 } from '@learn-chinese/util/word-lists'
+import { useWordMeanings, wordMeaning } from '@learn-chinese/util/word-meanings'
 const props = defineProps<{
   initial: WordList
   editing: boolean
@@ -193,6 +198,7 @@ const editable = (word: Word) => ({ ...word, key: key++ })
 const words = ref(props.initial.words.map(editable))
 const file = ref<HTMLInputElement>()
 const text = ref('')
+const meaningsReady = useWordMeanings(words)
 const filter = ref('')
 const busy = ref(false)
 const notice = ref('')
@@ -208,7 +214,7 @@ const duplicates = computed(() => {
 })
 // Keep a search result in place while its matching text is being edited.
 const matches = ref<Set<number>>()
-watch(filter, (query) => {
+watch([filter, meaningsReady], ([query]) => {
   matches.value = query
     ? new Set(filterWords(words.value, query).map((w) => w.key))
     : undefined

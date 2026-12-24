@@ -69,7 +69,7 @@ const fallback: I18nObject = {
     read_error: 'Could not load this list.',
     save_error: 'Could not save changes. Please try again.',
     share: 'Public',
-    help: 'TXT, CSV or TSV · Word or phrase, reading, meaning. Use spaced Zhuyin or tone-marked Pinyin. Leave the reading blank for automatic lookup.',
+    help: 'TXT, CSV or TSV · Word or phrase, reading, meaning. Use spaced Zhuyin or tone-marked Pinyin. Leave readings or meanings blank for automatic lookup.',
     invalid:
       'Check the highlighted entries. Each needs Chinese text and a Zhuyin reading with spaces between syllables.',
     name: 'List name',

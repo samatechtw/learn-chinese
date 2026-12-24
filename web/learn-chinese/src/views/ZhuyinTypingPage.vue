@@ -82,7 +82,7 @@
                   <span>{{ item.reading }}</span>
                   <small>{{ zhuyinToPinyin(item.reading) }}</small>
                 </span>
-                <span>{{ item.meaning }}</span>
+                <span>{{ wordMeaning(item) }}</span>
               </div>
             </div>
           </template>
@@ -107,6 +107,7 @@ import {
   type Word,
   type WordList,
 } from '@learn-chinese/util/word-lists'
+import { useWordMeanings, wordMeaning } from '@learn-chinese/util/word-meanings'
 import { zhuyinToPinyin } from '@learn-chinese/util/zhuyin'
 import WordListEditor from '../components/lists/WordListEditor.vue'
 import ZhuyinTyping from '../components/zhuyin/typing/ZhuyinTyping.vue'
@@ -130,6 +131,7 @@ const api = 'word-lists'
 const lists = ref<ListSummary[]>([])
 const selected = ref<ListSummary>()
 const words = ref<Word[]>([])
+useWordMeanings(words)
 const filter = ref('')
 const visible = computed(() => filterWords(words.value, filter.value))
 const picked = ref(new Set<string>())

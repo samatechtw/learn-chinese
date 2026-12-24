@@ -1,0 +1,8 @@
+English definitions in meanings.gz include adapted CC-CEDICT entries (2026-12-24)
+published by MDBG, based on CEDICT © 1997, 1998 Paul Andrew Denisowski.
+https://www.mdbg.net/chinese/dictionary?page=cedict
+
+The dictionary is filtered, converted to Zhuyin and supplemented with lesson translations
+and TOCFL vocabulary glosses (including adaptations of CC-CEDICT from 2026-12-20).
+The resulting dictionary is distributed under Creative Commons Attribution-ShareAlike 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
