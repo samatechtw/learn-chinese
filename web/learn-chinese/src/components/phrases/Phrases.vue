@@ -47,6 +47,33 @@
         </div>
       </div>
 
+      <nav class="topics" :aria-label="ts('phrases.title')">
+        <router-link
+          class="action-btn"
+          :aria-current-value="unit ? 'false' : 'page'"
+          :class="{ active: !unit }"
+          :to="{ name: 'ChinesePhrases' }"
+        >
+          {{ ts('phrases.everyday') }}
+        </router-link>
+        <router-link
+          v-for="topic in allUnits"
+          :key="topic.id"
+          class="action-btn"
+          :aria-current-value="unit === topic ? 'page' : 'false'"
+          :class="{ active: unit === topic }"
+          :to="{ name: 'ChinesePhrases', query: { unit: topic.id } }"
+        >
+          {{ topic.title }}
+        </router-link>
+        <router-link
+          v-if="unit"
+          class="practice"
+          :to="{ name: 'UnitLesson', params: { unitId: unit.id } }"
+        >
+          {{ ts('phrases.practice') }} →
+        </router-link>
+      </nav>
       <div class="hint">{{ ts('phrases.hint') }}</div>
 
       <div class="sections">
@@ -65,10 +92,11 @@
 </template>
 
 <script lang="ts" setup>
-import { provide, reactive, ref } from 'vue'
+import { computed, provide, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ts } from '@frontend/i18n'
 import { shuffleArray } from '@frontend/util/misc'
-import { phraseSections } from '@learn-chinese/util/phrases'
+import { allUnits, everydaySections } from '@learn-chinese/util/phrases'
 import MoeDictionaryModal from '../vocab/MoeDictionaryModal.vue'
 import PhraseSection from './PhraseSection.vue'
 import { provideDictionary } from '../widgets/dictionary'
@@ -76,9 +104,21 @@ import { FlashcardKey, FlashcardState } from './flashcard-key'
 
 const collapsed = reactive<Record<string, boolean>>({})
 
-// Local, shuffleable copy of the section order.
-const orderedSections = ref(
-  phraseSections.map((section) => ({ ...section, phrases: [...section.phrases] })),
+const route = useRoute()
+const unit = computed(() => allUnits.find((topic) => topic.id === route.query.unit))
+const orderedSections = ref(everydaySections)
+
+watch(
+  unit,
+  (topic) => {
+    if (!topic) {
+      orderedSections.value = everydaySections
+      return
+    }
+    collapsed[topic.id] = false
+    orderedSections.value = [{ ...topic, title: topic.titleChinese }]
+  },
+  { immediate: true },
 )
 
 const flashcard = reactive<FlashcardState>({
@@ -95,7 +135,7 @@ const toggle = (id: string) => {
 }
 
 const setAll = (value: boolean) => {
-  for (const section of phraseSections) {
+  for (const section of orderedSections.value) {
     collapsed[section.id] = value
   }
 }
@@ -173,6 +213,18 @@ provide(FlashcardKey, flashcard)
 }
 .action-btn {
   @mixin pill-button;
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.practice {
+  @mixin title-regular 15px;
+  color: var(--accent-deep);
+  margin-left: auto;
 }
 .hint {
   @mixin text 14px;

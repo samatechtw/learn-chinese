@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '../../..')
 const learnChinese = resolve(repoRoot, 'web/learn-chinese/src')
 
-const { phraseSections = [] } = await import(
+const { allPhraseSections } = await import(
   resolve(learnChinese, 'util/phrases/phrases.ts')
 )
 const { dumplingMenu } = await import(
@@ -22,7 +22,7 @@ const { dumplingMenu } = await import(
 const { menuAudioTexts } = await import(resolve(learnChinese, 'util/menus/menu-audio.ts'))
 
 const texts = [
-  ...phraseSections.flatMap((section) => (section.phrases ?? []).map((p) => p.zh)),
+  ...allPhraseSections.flatMap((section) => section.phrases.map((p) => p.audio ?? p.zh)),
   ...menuAudioTexts(dumplingMenu),
 ]
 

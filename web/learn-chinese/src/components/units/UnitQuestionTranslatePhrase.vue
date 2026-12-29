@@ -9,6 +9,7 @@
       {{ question.displayText }}
     </div>
     <AudioButton
+      title="Play phrase"
       v-if="question.audioText"
       :text="question.audioText"
       :auto-play="question.autoPlay"

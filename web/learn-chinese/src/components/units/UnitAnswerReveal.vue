@@ -1,11 +1,11 @@
 <template>
   <div class="answer-reveal" :class="{ small }">
     <div class="reveal-top">
-      <div class="reveal-chinese" lang="zh-Hant">{{ phraseInfo.chinese }}</div>
-      <AudioButton :text="phraseInfo.audio ?? phraseInfo.chinese" :auto-play="autoPlay" />
+      <div class="reveal-chinese" lang="zh-Hant">{{ phraseInfo.zh }}</div>
+      <AudioButton :text="phraseInfo.audio ?? phraseInfo.zh" :auto-play="autoPlay" />
     </div>
     <div class="reveal-pinyin">{{ phraseInfo.pinyin }}</div>
-    <div class="reveal-english">{{ phraseInfo.english }}</div>
+    <div class="reveal-english">{{ phraseInfo.en }}</div>
   </div>
 </template>
 

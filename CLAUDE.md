@@ -86,8 +86,10 @@ Where things go in `web/learn-chinese/src` (Vietnamese mirrors the shape):
 - **A page**: `views/<Name>Page.vue` plus a route in `routes.ts`. Its card on
   `/chinese` is an entry in the `tools` array of `components/home/HomeHero.vue`.
 - **Lesson content** is TS data, not API data: phrases in
-  `util/phrases/phrases.ts`, units in `util/units/*.ts` (listed in `allUnits`),
+  `util/phrases/` (register unit lists in `allUnits` in `phrases.ts`),
   character sets in `util/characters/`, menu modules in `util/menus/` (below).
+  Unit lists supply review cards and lesson questions. Add `blank` for a fill-in
+  or use `ordered()` with spaces between word tiles for a word-order question.
 - **A menu module** teaches one real menu, term by term, with mastery tracking
   (`store/menu-store.ts`). Its data file (`util/menus/dumpling-menu.ts`) uses only
   `import type` with relative paths, because the TTS tooling loads it under plain

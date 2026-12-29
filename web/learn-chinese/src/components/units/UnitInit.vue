@@ -5,6 +5,13 @@
     <div class="card-subtitle">{{ unit.titleChinese }}</div>
     <div class="card-desc">{{ unit.description }}</div>
 
+    <router-link
+      class="phrase-link"
+      :to="{ name: 'ChinesePhrases', query: { unit: unit.id } }"
+    >
+      Review {{ unit.phrases.length }} phrases →
+    </router-link>
+
     <div class="type-config">
       <div class="type-config-label">Question Types</div>
       <div class="type-config-sublabel">(click to toggle)</div>
@@ -60,3 +67,12 @@ const toggleType = (type: UnitQuestionType) => {
   }
 }
 </script>
+
+<style lang="postcss" scoped>
+@import '@theme/css/defines.postcss';
+
+.phrase-link {
+  @mixin title-regular 16px;
+  color: var(--accent-deep);
+}
+</style>

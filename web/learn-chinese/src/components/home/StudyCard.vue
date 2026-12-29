@@ -33,6 +33,8 @@ const paths: Record<string, string> = {
   cards: 'M6 7h14v14H6zM3 16V3h13M10 12h6M10 16h4',
   chat: 'M21 11a9 8 0 1 0-16 5l-2 5 6-2.5A9 8 0 0 0 21 11ZM8 10h8M8 13h5',
   lists: 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  convenience:
+    'M3 10l2-7h14l2 7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v8h14v-8M10 21v-5h4v5',
   restaurant: 'M3 11h18q-1 8-9 8t-9-8ZM8 21h8M8 7q-2-2 0-4m4 4q-2-2 0-4m4 4q-2-2 0-4',
   travel:
     'M5 15V6Q5 3 8 3h8q3 0 3 3v9q0 3-3 3H8q-3 0-3-3ZM5 11h14M8 14.5h.5m7 0h.5M8 18l-3 3m11-3 3 3',

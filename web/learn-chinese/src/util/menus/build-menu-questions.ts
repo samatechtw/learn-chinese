@@ -310,10 +310,9 @@ const sizeWord = (row: IMenuRowInfo) =>
   row.size ? ` (${row.size.en.split(',')[0]})` : ''
 
 const rowReveal = (row: IMenuRowInfo, english?: string) => ({
-  id: row.key,
-  chinese: row.name,
+  zh: row.name,
   pinyin: row.size ? `${row.dish.pinyin} (${row.size.pinyin})` : row.dish.pinyin,
-  english: english ?? `${row.dish.en}${sizeWord(row)}`,
+  en: english ?? `${row.dish.en}${sizeWord(row)}`,
   audio: row.row.orderAs ?? termAudio(row.dish),
 })
 
@@ -495,10 +494,9 @@ export const buildOrder = (menu: IMenu): IMenuQuestion => {
       totalOptions: totalOptions(total, priced),
     },
     reveal: {
-      id: 'order',
-      chinese: text,
+      zh: text,
       pinyin,
-      english: `${english} = ${priceLabel(total)}`,
+      en: `${english} = ${priceLabel(total)}`,
       audio,
     },
   }

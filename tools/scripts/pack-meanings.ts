@@ -1,9 +1,7 @@
 // From the repo root, run pnpm exec tsx tools/scripts/pack-meanings.ts < cedict_1_0_ts_utf-8_mdbg.txt
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
-import { phraseSections } from '../../web/learn-chinese/src/util/phrases/phrases'
-import { restaurantUnit } from '../../web/learn-chinese/src/util/units/restaurant'
-import { travelUnit } from '../../web/learn-chinese/src/util/units/travel'
+import { allPhraseSections } from '../../web/learn-chinese/src/util/phrases/phrases'
 import { ZhuyinDictionary } from '../../web/learn-chinese/src/util/zhuyin/dictionary'
 import { pinyinToZhuyin } from '../../web/learn-chinese/src/util/zhuyin/pinyin-to-zhuyin'
 
@@ -67,10 +65,7 @@ function addPhrase(word: string, meaning: string, pinyin?: string) {
     meanings.set(word + ' ' + pinyinToZhuyin(pinyin.replace(/\p{P}/gu, '')), meaning)
 }
 
-for (const unit of [restaurantUnit, travelUnit]) {
-  for (const { chinese, english } of unit.phrases) addPhrase(chinese, english)
-}
-for (const section of phraseSections) {
+for (const section of allPhraseSections) {
   for (const { zh, en, pinyin } of section.phrases) {
     addPhrase(zh.replace(/[。！？]+$/, ''), en, pinyin)
   }
@@ -85,7 +80,7 @@ addPhrase('我不知道', "I don't know", 'wǒ bù zhī dào')
 addPhrase('聽不懂', "Can't understand what's being said")
 addPhrase('我聽不懂', "I don't understand what you're saying")
 addPhrase('有會員碼嗎', 'Do you have a membership code?', 'yǒu huì yuán mǎ ma')
-addPhrase('載具', 'E-receipt carrier (Taiwan)')
+addPhrase('載具', 'E-receipt carrier')
 
 const json = JSON.stringify(Object.fromEntries(meanings))
 writeFileSync(dir + '/meanings.gz', gzipSync(json, { level: 9 }))

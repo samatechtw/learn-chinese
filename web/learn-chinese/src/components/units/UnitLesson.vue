@@ -45,7 +45,7 @@ const runner = useLessonRunner<IUnitQuestion>()
 
 const currentPhraseInfo = computed<IUnitPhrase | null>(() => {
   const phraseId = runner.currentQuestion?.phraseId
-  return props.unit.phrases.find((p) => p.id === phraseId) ?? null
+  return props.unit.phrases.find((p) => p.zh === phraseId) ?? null
 })
 
 const progress = computed(() =>

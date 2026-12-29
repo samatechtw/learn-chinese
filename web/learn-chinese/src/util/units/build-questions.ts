@@ -1,86 +1,89 @@
 import { shuffleArray as shuffle } from '@frontend/util/misc'
-import { IUnit, IUnitQuestion, UnitQuestionType } from '@learn-chinese/types'
+import type { IUnit, IUnitQuestion, UnitQuestionType } from '@learn-chinese/types'
 
-const pickDistractors = (pool: string[], exclude: string, count: number): string[] =>
-  shuffle(pool.filter((x) => x !== exclude)).slice(0, count)
+function choices(pool: string[], answer: string) {
+  const others = shuffle(pool.filter((option) => option !== answer)).slice(0, 3)
+  return shuffle([answer, ...others])
+}
 
 export function buildUnitQuestions(
-  unit: IUnit,
+  { phrases }: IUnit,
   enabledTypes: UnitQuestionType[],
 ): IUnitQuestion[] {
-  const enabled = (type: UnitQuestionType) => !enabledTypes || enabledTypes.includes(type)
+  const questions: IUnitQuestion[] = []
+  const chinese = phrases.map((p) => p.zh)
+  const english = phrases.map((p) => p.en)
 
-  const allChinese = unit.phrases.map((p) => p.chinese)
-  const allEnglish = unit.phrases.map((p) => p.english)
+  if (enabledTypes.includes('TranslatePhrase')) {
+    for (const { zh, en, audio } of shuffle(phrases).slice(0, 8)) {
+      questions.push({
+        id: `translate-ce-${zh}`,
+        type: 'TranslatePhrase',
+        phraseId: zh,
+        audioText: audio ?? zh,
+        displayText: zh,
+        correctAnswer: en,
+        options: choices(english, en),
+      })
+    }
+    for (const { zh, en, audio } of shuffle(phrases).slice(0, 5)) {
+      questions.push({
+        id: `translate-ec-${zh}`,
+        type: 'TranslatePhrase',
+        phraseId: zh,
+        audioText: audio ?? zh,
+        displayText: en,
+        correctAnswer: zh,
+        options: choices(chinese, zh),
+      })
+    }
+  }
 
-  const translateCE: IUnitQuestion[] = unit.phrases.map((phrase) => ({
-    id: `translate-ce-${phrase.id}`,
-    type: 'TranslatePhrase',
-    phraseId: phrase.id,
-    displayText: phrase.chinese,
-    correctAnswer: phrase.english,
-    options: shuffle([phrase.english, ...pickDistractors(allEnglish, phrase.english, 3)]),
-    audioText: phrase.chinese,
-  }))
+  if (enabledTypes.includes('FillInBlank')) {
+    for (const { zh, en, blank, audio } of shuffle(phrases)) {
+      if (!blank) continue
+      questions.push({
+        id: `fill-${zh}`,
+        type: 'FillInBlank',
+        phraseId: zh,
+        audioText: audio ?? zh,
+        template: zh.replace(blank.answer, '___'),
+        displayText: en,
+        correctAnswer: blank.answer,
+        options: shuffle([blank.answer, ...blank.distractors]),
+      })
+    }
+  }
 
-  const translateEC: IUnitQuestion[] = shuffle(unit.phrases)
-    .slice(0, 7)
-    .map((phrase) => ({
-      id: `translate-ec-${phrase.id}`,
-      type: 'TranslatePhrase',
-      phraseId: phrase.id,
-      displayText: phrase.english,
-      correctAnswer: phrase.chinese,
-      options: shuffle([
-        phrase.chinese,
-        ...pickDistractors(allChinese, phrase.chinese, 3),
-      ]),
-    }))
+  if (enabledTypes.includes('OrderCharacters')) {
+    for (const { zh, en, order, audio } of shuffle(phrases)) {
+      if (!order) continue
+      questions.push({
+        id: `order-${zh}`,
+        type: 'OrderCharacters',
+        phraseId: zh,
+        audioText: audio ?? zh,
+        displayText: en,
+        correctAnswer: order.words.join(''),
+        wordBank: shuffle([...order.words, ...order.distractors]),
+      })
+    }
+  }
 
-  const fillIn: IUnitQuestion[] = unit.sentences.map((sentence) => ({
-    id: `fill-${sentence.id}`,
-    type: 'FillInBlank',
-    phraseId: sentence.id,
-    template: sentence.template,
-    displayText: sentence.english,
-    correctAnswer: sentence.answer,
-    options: shuffle([sentence.answer, ...sentence.distractors.slice(0, 3)]),
-  }))
+  if (enabledTypes.includes('ListenSelect')) {
+    for (const { zh, pinyin, audio } of shuffle(phrases).slice(0, 5)) {
+      questions.push({
+        id: `listen-${zh}`,
+        type: 'ListenSelect',
+        phraseId: zh,
+        audioText: audio ?? zh,
+        displayText: pinyin,
+        correctAnswer: zh,
+        options: choices(chinese, zh),
+        skippable: true,
+      })
+    }
+  }
 
-  const orderQ: IUnitQuestion[] = unit.orderPhrases.map((op) => ({
-    id: `order-${op.id}`,
-    type: 'OrderCharacters',
-    phraseId: op.id,
-    displayText: op.english,
-    correctAnswer: op.words.join(''),
-    wordBank: shuffle([...op.words, ...op.distractors]),
-  }))
-
-  const listenQ: IUnitQuestion[] = shuffle(unit.phrases)
-    .slice(0, 5)
-    .map((phrase) => ({
-      id: `listen-${phrase.id}`,
-      type: 'ListenSelect',
-      phraseId: phrase.id,
-      displayText: phrase.pinyin,
-      correctAnswer: phrase.chinese,
-      options: shuffle([
-        phrase.chinese,
-        ...pickDistractors(allChinese, phrase.chinese, 3),
-      ]),
-      audioText: phrase.chinese,
-      skippable: true,
-    }))
-
-  // Interleave for natural progression: intro vocab → context → construction → audio
-  const allQuestions: IUnitQuestion[] = [
-    ...(enabled('TranslatePhrase')
-      ? [...shuffle(translateCE).slice(0, 8), ...shuffle(translateEC).slice(0, 5)]
-      : []),
-    ...(enabled('FillInBlank') ? shuffle(fillIn) : []),
-    ...(enabled('OrderCharacters') ? shuffle(orderQ) : []),
-    ...(enabled('ListenSelect') ? shuffle(listenQ) : []),
-  ]
-
-  return allQuestions
+  return questions
 }

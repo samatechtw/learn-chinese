@@ -10,6 +10,11 @@
       </span>
     </div>
     <div class="fill-hint">{{ question.displayText }}</div>
+    <AudioButton
+      v-if="question.audioText"
+      :text="question.audioText"
+      title="Play phrase"
+    />
     <div class="options-grid">
       <button
         v-for="opt in question.options"
@@ -26,6 +31,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { IUnitQuestion } from '@learn-chinese/types'
+import { AudioButton } from '@learn-chinese/components/widgets'
 
 const props = defineProps<{
   question: IUnitQuestion

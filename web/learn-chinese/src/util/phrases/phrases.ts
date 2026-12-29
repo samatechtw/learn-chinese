@@ -1,10 +1,19 @@
-import { IPhraseSection } from '@learn-chinese/types'
+import { convenienceUnit } from './convenience'
+import { restaurantUnit } from './restaurant'
+import { travelUnit } from './travel'
+import type { IPhraseSection } from '../../types/phrases'
+import type { IUnit } from '../../types/units'
+
+export const allUnits: IUnit[] = [restaurantUnit, travelUnit, convenienceUnit]
+
+export const getUnit = (id: string): IUnit | undefined =>
+  allUnits.find((u) => u.id === id)
 
 // Common everyday phrases in traditional (Taiwanese) Mandarin.
 // To add a phrase, drop a new entry into the relevant section (or add a new
 // section). Each phrase needs `zh` (traditional characters), `en` (meaning),
 // and `pinyin` (tone marks). Audio is generated on demand via the backend.
-export const phraseSections: IPhraseSection[] = [
+export const everydaySections: IPhraseSection[] = [
   {
     id: 'greetings',
     title: 'Basic greetings',
@@ -112,3 +121,5 @@ export const phraseSections: IPhraseSection[] = [
     ],
   },
 ]
+
+export const allPhraseSections = [...everydaySections, ...allUnits]

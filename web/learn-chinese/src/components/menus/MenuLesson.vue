@@ -160,7 +160,6 @@ import {
   lessonTerms,
   rebuildQuestion,
   showReading,
-  termAudio,
   unseenRunTerms,
 } from '@learn-chinese/util/menus'
 import { provideDictionary } from '../widgets/dictionary'
@@ -260,15 +259,7 @@ const phraseInfo = computed<IUnitPhrase | null>(() => {
   const question = runner.currentQuestion
   if (!question) return null
   const term = question.termId ? findTerm(props.menu, question.termId) : null
-  const info =
-    question.reveal ??
-    (term && {
-      id: term.id,
-      chinese: term.zh,
-      pinyin: term.pinyin,
-      english: term.en,
-      audio: termAudio(term),
-    })
+  const info = question.reveal ?? term
   return info ? { ...info, pinyin: showReading(info.pinyin, reading.value) } : null
 })
 

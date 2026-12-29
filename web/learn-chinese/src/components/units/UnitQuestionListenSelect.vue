@@ -6,6 +6,7 @@
       {{ question.displayText }}
     </div>
     <AudioButton
+      title="Play phrase"
       size="lg"
       label="Play"
       :text="question.audioText ?? ''"

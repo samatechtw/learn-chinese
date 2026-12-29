@@ -2,6 +2,11 @@
   <div class="card active-card">
     <div class="question-type-badge">{{ questionTypeLabel }}</div>
     <div class="order-prompt">{{ question.displayText }}</div>
+    <AudioButton
+      v-if="question.audioText"
+      :text="question.audioText"
+      title="Play phrase"
+    />
     <div class="order-selected" :class="{ empty: selectedWords.length === 0 }">
       <span v-if="selectedWords.length === 0" class="order-placeholder"
         >Tap the pieces below in order</span
@@ -39,6 +44,7 @@
 
 <script lang="ts" setup>
 import { IUnitQuestion } from '@learn-chinese/types'
+import { AudioButton } from '@learn-chinese/components/widgets'
 
 defineProps<{
   question: IUnitQuestion

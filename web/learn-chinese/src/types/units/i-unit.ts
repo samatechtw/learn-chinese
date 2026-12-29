@@ -1,29 +1,17 @@
+import type { IPhrase, IPhraseSection } from '../phrases'
+
 // PinyinSelect renders like TranslatePhrase, with pinyin options
 export type UnitQuestionType =
   'FillInBlank' | 'TranslatePhrase' | 'OrderCharacters' | 'ListenSelect' | 'PinyinSelect'
 
-export interface IUnitPhrase {
-  id: string
-  chinese: string
-  pinyin: string
-  english: string
-  // TTS text when it differs from `chinese`, or clips played in sequence
+// Menu answers can play several clips in sequence.
+export interface IUnitPhrase extends Omit<IPhrase, 'audio'> {
   audio?: string | string[]
 }
 
-export interface IUnitSentence {
-  id: string
-  template: string // sentence with ___ as blank marker
-  answer: string // the correct word for the blank
-  english: string // full English translation
-  distractors: string[] // wrong fill-in options
-}
-
-export interface IUnitOrderPhrase {
-  id: string
-  words: string[] // correct order
-  english: string
-  distractors: string[] // extra decoy words in bank
+export interface IPracticePhrase extends IPhrase {
+  blank?: { answer: string; distractors: string[] }
+  order?: { words: string[]; distractors: string[] }
 }
 
 export interface IUnitQuestion {
@@ -52,14 +40,10 @@ export interface IUnitQuestion {
   retry?: boolean
 }
 
-export interface IUnit {
-  id: string
-  title: string
+export interface IUnit extends IPhraseSection {
   titleChinese: string
   description: string
   icon: string
   color: string
-  phrases: IUnitPhrase[]
-  sentences: IUnitSentence[]
-  orderPhrases: IUnitOrderPhrase[]
+  phrases: IPracticePhrase[]
 }
