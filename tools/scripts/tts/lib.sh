@@ -30,7 +30,7 @@ set -a; source "$CONFIG_FILE"; set +a
 : "${TTS_AUDIO_FORMAT:=audio/wav}"
 : "${LEARN_API_HOST:=127.0.0.1}"
 : "${LEARN_API_PORT:=4010}"
-: "${BREEZYVOICE_PORT:=4051}"
+: "${BREEZYVOICE_PORT:=14051}"
 : "${PGHOST:=127.0.0.1}"
 : "${PGPORT:=5433}"
 : "${PG_CONTAINER:=learn-dev-postgres}"

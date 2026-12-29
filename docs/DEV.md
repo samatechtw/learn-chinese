@@ -115,7 +115,7 @@ After changing backend settings, stop the supervisor and start `pnpm dev` again.
 
 ## Ports
 
-`4051` is **BreezyVoice**, the Chinese TTS server (`tools/scripts/tts/start-breezyvoice.sh`),
+`14051` is **BreezyVoice**, the Chinese TTS server (`tools/scripts/tts/start-breezyvoice.sh`),
 which is why learn-api sits on `4010`. Postgres is on `5433` because `5432` is
 usually taken by another project's database. Both are overridable, per above.
 
@@ -127,7 +127,7 @@ the public frontend origin in `APP_API_CORS`.
 Restrict both proxy listeners to trusted clients. CORS only controls browser access.
 Anonymous visitors can register accounts and trigger paid speech synthesis within the
 API’s shared limits. Keep the speech servers, database and reset helper off the proxy.
-Check the proxy’s upstreams even for loopback services. If it forwards port 4051,
+Check the proxy’s upstreams even for loopback services. If it forwards port 14051,
 move `BREEZYVOICE_PORT` and `OPENAI_TTS_BASE_URL` together to a private port in
 `config.env` and restart the dev stack and BreezyVoice.
 

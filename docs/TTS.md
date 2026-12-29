@@ -24,7 +24,7 @@ The dev runner ([DEV.md](./DEV.md)) handles the cache for you:
   `tools/scripts/tts/config.env` (if present); anything exported in your
   environment takes precedence. learn-api runs on the host, so a host-local
   BreezyVoice URL is used as-is, and there is no port clash, because learn-api
-  is on 4010 and BreezyVoice on 4051.
+  is on 4010 and BreezyVoice on 14051.
 - **Cache**: it runs `restore-cache.sh --all` when the database is created (or
   on `--restore-tts`), rebuilding the `tts_cache` index from R2. The audio in R2
   is the durable source of truth; only the DB index is volatile, so a wiped
@@ -36,7 +36,7 @@ The dev runner ([DEV.md](./DEV.md)) handles the cache for you:
   makes misses 500. Export a working `AZURE_TTS_SUBSCRIPTION_KEY` yourself if
   you want real Azure synthesis.
 
-With BreezyVoice running on 4051, uncached Chinese text is really synthesized,
+With BreezyVoice running on 14051, uncached Chinese text is really synthesized,
 uploaded to R2 and indexed. Without it, the request falls back to Azure and then
 to mock audio.
 
@@ -65,7 +65,7 @@ cd tools/scripts/tts
 ./restore-cache.sh            # default language; --all for every language; --dry-run to preview
 
 # Phrases page: synthesize anything missing (needs learn-api + a TTS provider).
-./start-breezyvoice.sh        # BreezyVoice (Chinese) on 127.0.0.1:4051
+./start-breezyvoice.sh        # BreezyVoice (Chinese) on 127.0.0.1:14051
 ./warm-phrases.sh             # warm the Chinese phrases page
 
 ./status.sh                   # health + rows-vs-objects + phrase coverage

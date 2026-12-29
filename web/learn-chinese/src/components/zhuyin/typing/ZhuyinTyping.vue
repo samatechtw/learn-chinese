@@ -32,10 +32,17 @@
         </div>
         <div v-else-if="questionState === 'complete'">
           <div class="card-title">{{ ts('quiz_complete') }}</div>
-          <button @click.stop="restartQuiz">{{ ts('restart') }}</button>
+          <button class="restart" @click.stop="restartQuiz">{{ ts('restart') }}</button>
         </div>
         <template v-else>
-          <DictionaryText class="question" :text="word.word" />
+          <div class="prompt f-center">
+            <DictionaryText class="question" :text="word.word" />
+            <AudioButton
+              :key="word.word"
+              :text="typingAudio(word)"
+              :title="`Play ${word.word}`"
+            />
+          </div>
           <ZhuyinTypingActive
             v-if="questionState === 'active'"
             :entry="entry"
@@ -61,12 +68,13 @@
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { shuffleArray } from '@frontend/util/misc'
-import type { Word } from '@learn-chinese/util/word-lists'
+import { typingAudio, type Word } from '@learn-chinese/util/word-lists'
 import { ITypingEntry, Keys, KeyType } from '@frontend/types'
 import { ts } from '@frontend/i18n'
 import MoeDictionaryModal from '../../vocab/MoeDictionaryModal.vue'
 import { store } from '@learn-chinese/store'
 import {
+  AudioButton,
   DictionaryText,
   provideDictionary,
   ZhuyinKeyboard,
@@ -295,6 +303,10 @@ onUnmounted(() => observer.disconnect())
     padding-top: 26px;
   }
 }
+.prompt {
+  gap: 12px;
+  max-width: 100%;
+}
 .question {
   @mixin title 48px;
   line-height: 1.25;
@@ -304,7 +316,7 @@ onUnmounted(() => observer.disconnect())
     text-underline-offset: 0.14em;
   }
 }
-button {
+.restart {
   @mixin title 16px;
   background: $blue;
   color: white;

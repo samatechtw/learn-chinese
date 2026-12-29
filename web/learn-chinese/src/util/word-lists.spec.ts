@@ -4,6 +4,7 @@ import {
   filterWords,
   importWords,
   reorderVisible,
+  typingAudio,
   validWord,
 } from './word-lists'
 vi.mock('./zhuyin/dictionary', () => ({
@@ -57,4 +58,14 @@ test('preserves existing entries and source order when appending', () => {
   expect(collectWords(entries, [tea])).toEqual({ added: [water], duplicates: 1 })
   expect(collectWords(entries, [])).toEqual({ added: entries, duplicates: 0 })
   expect(() => collectWords(entries, Array(3000).fill(tea))).toThrow('3,000')
+})
+
+test('uses the final Zhuyin reading for short typing prompts', () => {
+  const audio = (word: string, reading: string) =>
+    typingAudio({ word, reading, meaning: '' })
+  expect(audio('那', 'ㄋㄚˋ')).toBe('那[:ㄋㄚ4]')
+  expect(audio('中午', 'ㄓㄨㄥ ㄨˇ')).toBe('中午[:ㄨ3]')
+  expect(audio('他', 'ㄊㄚ')).toBe('他[:ㄊㄚ1]')
+  expect(audio('我們', 'ㄨㄛˇ ˙ㄇㄣ')).toBe('我們[:ㄇㄣ5]')
+  expect(audio('你好嗎？', 'ㄋㄧˇ ㄏㄠˇ ˙ㄇㄚ')).toBe('你好嗎？')
 })

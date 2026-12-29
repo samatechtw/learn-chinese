@@ -24,6 +24,19 @@ export interface ListSummary {
   builtin?: boolean
 }
 
+/** BreezyVoice can cut short words off without an explicit final syllable. */
+export function typingAudio({ word, reading }: Word) {
+  // Only annotate the last character. Mid-word annotations drop characters.
+  if (!/^\p{Script=Han}{1,3}$/u.test(word)) return word
+  const syllables = reading.split(' ')
+  if (syllables.length !== [...word].length) return word
+  const match = /^(˙?)([ㄅ-ㄩ]+)([ˊˇˋ]?)$/.exec(syllables[syllables.length - 1])
+  if (!match) return word
+  const [, neutral, body, accent] = match
+  const tone = neutral ? 5 : accent ? 'ˊˇˋ'.indexOf(accent) + 2 : 1
+  return `${word}[:${body}${tone}]`
+}
+
 export function validWord({ word, reading, meaning }: Word) {
   return (
     word.trim().length > 0 &&

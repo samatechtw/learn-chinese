@@ -62,8 +62,11 @@ restored rows leave those blank — cosmetic only, since cache hits look up by
 
 Guarantees the phrases page is fully cached, synthesizing anything missing.
 Needs `learn-api` running with a Chinese TTS provider reachable — start
-BreezyVoice with `./start-breezyvoice.sh` (it loads the model, ~15s, then serves
-on `:4051`); run learn-api and the frontend with `pnpm dev`.
+BreezyVoice with `./start-breezyvoice.sh` and stop it with Ctrl-C. On Linux with
+systemd, use `./start-breezyvoice.sh --background` to wait for the model to load
+and `./start-breezyvoice.sh --stop` to release the GPU. If port 14051 is taken,
+change both `BREEZYVOICE_PORT` and `OPENAI_TTS_BASE_URL` in `config.env` and
+restart `pnpm dev`.
 
 ```bash
 ./warm-phrases.sh                # restore phrase rows from R2, synthesize any gaps
